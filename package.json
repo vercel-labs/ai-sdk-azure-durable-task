@@ -1,0 +1,131 @@
+{
+  "name": "ai-sdk-azure-durable-task",
+  "version": "0.1.0",
+  "description": "Public Preview: durable Vercel AI SDK agents on Azure Durable Task Scheduler",
+  "license": "MIT",
+  "author": "Tamir Dresher",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vercel-labs/ai-sdk-azure-durable-task.git"
+  },
+  "homepage": "https://github.com/vercel-labs/ai-sdk-azure-durable-task#readme",
+  "bugs": {
+    "url": "https://github.com/vercel-labs/ai-sdk-azure-durable-task/issues"
+  },
+  "keywords": [
+    "durabletask",
+    "azure",
+    "dts",
+    "vercel",
+    "ai-sdk",
+    "durable-execution",
+    "agents",
+    "workflow",
+    "typescript"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "tag": "preview"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./client": {
+      "types": "./dist/src/client-entry.d.ts",
+      "import": "./dist/src/client-entry.js"
+    },
+    "./transport": {
+      "types": "./dist/src/durable-chat-transport.d.ts",
+      "import": "./dist/src/durable-chat-transport.js"
+    },
+    "./worker": {
+      "types": "./dist/src/worker-entry.d.ts",
+      "import": "./dist/src/worker-entry.js"
+    },
+    "./testing": {
+      "types": "./dist/src/testing/index.d.ts",
+      "import": "./dist/src/testing/index.js"
+    },
+    "./stores/sqlite": {
+      "types": "./dist/src/stores/sqlite.d.ts",
+      "import": "./dist/src/stores/sqlite.js"
+    },
+    "./stores/postgres": {
+      "types": "./dist/src/stores/postgres.d.ts",
+      "import": "./dist/src/stores/postgres.js"
+    },
+    "./streaming/redis": {
+      "types": "./dist/src/streaming/redis.d.ts",
+      "import": "./dist/src/streaming/redis.js"
+    }
+  },
+  "types": "./dist/src/index.d.ts",
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "docs/architecture.md",
+    "docs/development.md",
+    "docs/getting-started.md",
+    "docs/user-guide.md",
+    "docs/Hosted-DTS.md",
+    "docs/limitations.md",
+    "docs/operations.md",
+    "docs/security-and-tenancy.md",
+    "docs/support-matrix.md",
+    "docs/decisions/"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "pretypecheck": "npm run build",
+    "typecheck": "tsc --noEmit --declaration false",
+    "check:package": "tsx scripts/check-package.ts",
+    "qualify:artifact": "tsx scripts/qualify-artifact.ts",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "test:emulator": "tsx scripts/run-emulator-tests.ts",
+    "test:dts": "tsx scripts/run-dts-tests.ts",
+    "examples": "tsx scripts/run-examples.ts --in-memory",
+    "examples:emulator": "tsx scripts/run-examples.ts --endpoint 127.0.0.1:18080 --taskhub vercel-ai",
+    "benchmark": "tsx benchmarks/run_history_scaling_benchmark.ts"
+  },
+  "dependencies": {
+    "@microsoft/durabletask-js": "0.4.0",
+    "@microsoft/durabletask-js-azuremanaged": "0.4.0",
+    "@opentelemetry/api": "1.10.0"
+  },
+  "peerDependencies": {
+    "ai": ">=6.0.303 <8.0.0"
+  },
+  "devDependencies": {
+    "@ai-sdk/react": "3.0.306",
+    "@azure/identity": "4.14.1",
+    "@types/google-protobuf": "3.15.12",
+    "@types/json-schema": "7.0.15",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "ai": "6.0.303",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "undici": "6.29.1",
+    "postcss": "8.5.23",
+    "@azure/msal-node": "7.1.0",
+    "tinypool": "2.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+export { createDurableClient, DurableAgentClient, DurableRunHandle, RunAlreadyExistsError } from "./client.js";
+export type { DurableClientConfig, ClientVersionConfig } from "./client.js";
+export type { DTSClient, RunOptions, DurableAgentResult, StreamSubscriber, StreamPublisher, LiveStreamEvent } from "./types.js";
+export type { HistoryStore, HistoryRef, History } from "./history-types.js";
+export type { PendingApproval, AgentStatus } from "./status.js";
+export { ApprovalGateChangedError, NoPendingApprovalError, DecisionAlreadyRecordedError } from "./decisions.js";
+export type { ApprovalDecision, PendingDecision, DecisionStore, DecisionReceipt } from "./decisions.js";
+export { StreamRetentionGapError } from "./streaming.js";
+export { OrchestrationStatus } from "@microsoft/durabletask-js";
+export { traceContextFromHeaders, InvalidTraceContextError } from "./telemetry.js";
+export type { TraceContext } from "./telemetry.js";
+export { DurableRequestError, assertJsonPostRequest, readJsonBody, bindRunReceipt } from "./http.js";

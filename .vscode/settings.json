@@ -1,0 +1,8 @@
+{
+  "typescript.tsdk": "node_modules\\typescript\\lib",
+  "debug.javascript.autoAttachFilter": "smart",
+  "debug.javascript.terminalOptions": { "skipFiles": ["<node_internals>/**"] },
+  "terminal.integrated.env.windows": { "DTS_EMULATOR": "127.0.0.1:18080", "DTS_TASKHUB": "vercel-ai" },
+  "files.exclude": { "**/node_modules": true, "**/dist": true },
+  "editor.tabSize": 2
+}

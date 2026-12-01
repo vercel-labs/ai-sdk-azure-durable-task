@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="500" viewBox="0 0 1120 500" role="img" aria-labelledby="title desc">
+  <title id="title">Native AI SDK authoring, durable execution ownership</title>
+  <desc id="desc">A TypeScript client submits work to Durable Task Scheduler. Node.js workers execute model and tool activities; a compatible replacement worker reuses committed HistoryEvent results. Optional shared HistoryStore snapshots hold full messages.</desc>
+  <style>text{font-family:"Segoe UI",sans-serif;fill:#e6edf3}.label{font-size:23px;font-weight:700}.body{font-size:19px}.hint{font-size:17px;fill:#9aa7b5}.box{fill:#161b22;stroke:#30363d;stroke-width:2}.arrow{fill:none;stroke:#fd8ea1;stroke-width:3;marker-end:url(#a)}</style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fd8ea1"/></marker></defs>
+  <rect width="1120" height="500" rx="16" fill="#0d1117"/>
+  <text x="36" y="46" class="label">ai-sdk-azure-durable-task: who owns what?</text>
+  <rect x="36" y="90" width="265" height="174" rx="12" class="box"/>
+  <text x="56" y="125" class="label">Client / handle</text>
+  <text x="56" y="163" class="body">start / reconnect</text><text x="56" y="194" class="body">approve / upgrade</text><text x="56" y="234" class="hint">No model or tool execution</text>
+  <rect x="404" y="90" width="310" height="174" rx="12" class="box"/>
+  <text x="426" y="125" class="label">DTS scheduler</text><text x="426" y="163" class="body">Dispatch + timers + events</text><text x="426" y="194" class="body">Committed HistoryEvent log</text><text x="426" y="234" class="hint">Not the worker's RAM</text>
+  <rect x="813" y="90" width="271" height="174" rx="12" class="box"/>
+  <text x="833" y="125" class="label">Node.js worker A</text><text x="833" y="163" class="body">async generator stepper</text><text x="833" y="194" class="body">model_step + tool activities</text><text x="833" y="234" class="hint">Native tools / live deps</text>
+  <path d="M308 174H393M724 174H801" class="arrow"/>
+  <rect x="404" y="337" width="310" height="114" rx="12" class="box"/>
+  <text x="426" y="372" class="label">Optional HistoryStore</text><text x="426" y="410" class="body">Immutable messages + steps</text>
+  <rect x="813" y="337" width="271" height="114" rx="12" class="box"/>
+  <text x="833" y="372" class="label">Replacement worker B</text><text x="833" y="410" class="body">Replay receipts, resume work</text>
+  <path d="M947 273V325M560 273V325M727 393H801" class="arrow"/>
+  <text x="36" y="354" class="body">Native authoring stays native.</text><text x="36" y="389" class="body">Execution gets checkpoints.</text><text x="36" y="433" class="hint">At least once, not exactly once.</text>
+</svg>

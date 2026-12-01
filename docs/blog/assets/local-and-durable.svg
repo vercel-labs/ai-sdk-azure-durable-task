@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="450" viewBox="0 0 1120 450" role="img" aria-labelledby="title desc">
+  <title id="title">Three TypeScript tool execution policies</title>
+  <desc id="desc">DURABLE schedules a checkpointed tool activity with optional DTS retry and timeout. LOCAL ACTIVITY_INLINE uses a worker activity without automatic retries. LOCAL ORCHESTRATOR_INLINE is synchronous pure replay code with no RPC and a throwing DepsProxy.</desc>
+  <style>text{font-family:"Segoe UI",sans-serif;fill:#e6edf3}.h{font-size:23px;font-weight:700}.b{font-size:20px}.m{font-size:18px;fill:#9aa7b5}</style>
+  <rect width="1120" height="450" rx="16" fill="#0d1117"/>
+  <text x="32" y="44" class="h">Choose the execution boundary, not just a faster function</text>
+  <g fill="#161b22" stroke="#30363d" stroke-width="2"><rect x="32" y="80" width="336" height="295" rx="12"/><rect x="392" y="80" width="336" height="295" rx="12"/><rect x="752" y="80" width="336" height="295" rx="12"/></g>
+  <text x="54" y="121" class="h">DURABLE (default)</text><text x="54" y="168" class="b">Independent activity</text><text x="54" y="207" class="b">Live depsFactory + cleanup</text><text x="54" y="246" class="b">Optional retry / timeout</text><text x="54" y="285" class="b">Stable effect key</text><text x="54" y="338" class="m">Committed result skips execution</text>
+  <text x="414" y="121" class="h">LOCAL / ACTIVITY_INLINE</text><text x="414" y="168" class="b">One worker activity attempt</text><text x="414" y="207" class="b">Live worker dependencies</text><text x="414" y="246" class="b">No automatic DTS retries</text><text x="414" y="285" class="b">Still a wire boundary</text><text x="414" y="338" class="m">Not an exactly-once guarantee</text>
+  <text x="774" y="121" class="h">LOCAL / ORCHESTRATOR</text><text x="774" y="168" class="b">Zero activity RPCs</text><text x="774" y="207" class="b">Pure synchronous helpers</text><text x="774" y="246" class="b">Reruns during replay</text><text x="774" y="285" class="b">DepsProxy rejects access</text><text x="774" y="338" class="m">No sandbox for your fetch/clock</text>
+  <text x="32" y="419" class="m">LOCAL with retry/timeout or contradictory policies fails with PolicyConflictError.</text>
+</svg>

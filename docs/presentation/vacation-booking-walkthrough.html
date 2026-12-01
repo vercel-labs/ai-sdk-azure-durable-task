@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-palette="github">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kyoto booking | Durable Vercel AI interactive walkthrough</title><link rel="icon" href="data:,">
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+html[data-theme="dark"][data-palette="github"]{
+  --cp-bg:#0d1117;--cp-bg-elevated:#161b22;--cp-surface:#161b22;
+  --cp-surface-soft:#21262d;--cp-border:#30363d;--cp-text:#e6edf3;
+  --cp-text-muted:#9aa7b5;--cp-panel-strong:#161b22;
+}
+html[data-theme="light"]{--cp-success:#166534;--cp-warning:#8a4b00}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:var(--cp-bg);color:var(--cp-text);font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif}
+#viewport{height:100vh;width:100vw;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;flex:none;transform-origin:center;background:var(--cp-bg);padding:20px 36px;display:grid;grid-template-rows:60px 64px 1fr 86px 42px;gap:10px;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px}h1{font-size:32px;letter-spacing:-.025em;line-height:1.1;margin:0}header p{margin:6px 0 0;font-size:15px;color:var(--cp-text-muted)}
+button,select{background:var(--cp-surface);border:1px solid var(--cp-border-strong);border-radius:10px;color:var(--cp-text);padding:9px 14px;cursor:pointer;font:17px "Segoe UI",sans-serif}
+button:hover,button:focus-visible,select:focus-visible{border-color:var(--cp-accent);outline:2px solid var(--cp-accent)}button:disabled{opacity:.35;cursor:default}
+.controls{display:flex;align-items:center;gap:8px}.pill{font-size:15px;border:1px solid var(--cp-border);border-radius:10px;padding:8px 12px;color:var(--cp-text-muted)}
+#banner{background:var(--cp-accent-soft);border:1px solid var(--cp-accent);border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:24px}
+#stepTitle{font-size:23px;font-weight:700;min-width:360px;margin:0}#explanation{font-size:18px;line-height:1.3;margin:0}
+#content{display:grid;grid-template-columns:700px 1fr;gap:16px;min-height:0}.panel{border:1px solid var(--cp-border);background:var(--cp-surface);border-radius:16px;padding:16px;min-height:0}
+.panel h2{font-size:17px;color:var(--cp-text-muted);margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+#code{font:16px/18px Consolas,"Courier New",Courier,monospace;margin:0;white-space:pre-wrap}.code-line{display:block;padding:0 7px;border-left:3px solid var(--cp-surface);border-radius:4px}.line-no{display:inline-block;user-select:none;width:30px;color:var(--cp-text-muted)}.active-line{background:var(--cp-highlight);border-color:var(--cp-accent)}.kw{color:var(--cp-accent)}.str{color:var(--cp-success)}.num{color:var(--cp-warning)}.comment{color:var(--cp-text-muted)}
+#right{display:grid;grid-template-rows:234px 176px 1fr;gap:12px;min-height:0}#topology{display:block;width:100%;height:166px}
+#topology rect{fill:var(--cp-bg-elevated);stroke:var(--cp-border-strong);stroke-width:2}#topology path{stroke:var(--cp-border-strong);stroke-width:2;fill:none}
+#topology text{font-family:"Segoe UI",sans-serif;fill:var(--cp-text);font-size:17px}#topology .sub{font-size:13px;fill:var(--cp-text-muted)}
+#topology .running rect{stroke:var(--cp-accent);fill:var(--cp-accent-soft)}#topology .done rect{stroke:var(--cp-success)}#topology .failed rect{stroke:var(--cp-danger)}#topology .retry rect{stroke:var(--cp-warning)}#topology .failed .state{fill:var(--cp-danger)}#topology .done .state{fill:var(--cp-success)}
+#ledger{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}#ledger th,#ledger td{padding:4px 9px;text-align:left;border-bottom:1px solid var(--cp-border)}#ledger th{font-weight:500;color:var(--cp-text-muted)}
+.ok{color:var(--cp-success)}.warn{color:var(--cp-warning)}.danger{color:var(--cp-danger)}#trace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px;line-height:1.25}
+.trace-item{border:1px solid var(--cp-border);border-radius:10px;padding:7px 10px}.trace-item strong{font-size:15px;display:block;margin-bottom:3px}
+#timeline{display:flex;align-items:stretch;gap:6px;overflow:hidden}#timeline .event{flex:1;min-width:0;border:1px solid var(--cp-border);background:var(--cp-surface);border-radius:10px;padding:8px;font-size:14px;line-height:1.25}
+#timeline .event b{display:block;color:var(--cp-accent);font-size:15px;margin-bottom:5px}#timeline .event.current{border-color:var(--cp-accent);background:var(--cp-accent-soft)}#timeline .event.future{background:var(--cp-surface-soft);color:var(--cp-text-muted)}#timeline .event.future b{color:var(--cp-text-muted)}
+footer{display:flex;align-items:center;gap:16px;justify-content:space-between;font-size:15px;color:var(--cp-text-muted)}a{color:var(--cp-link)}#progress{width:220px;height:5px;background:var(--cp-border);border-radius:10px}#fill{height:100%;background:var(--cp-accent);border-radius:10px}
+#notesbox{position:absolute;inset:auto 36px 80px;max-height:260px;overflow:auto;background:var(--cp-panel-strong);border:2px solid var(--cp-accent);border-radius:16px;padding:24px;font-size:22px;line-height:1.4;box-shadow:var(--cp-shadow)}#notesbox[hidden]{display:none}
+@media print{@page{size:1600px 900px;margin:0}#viewport{height:auto;display:block}#stage{transform:none!important}.controls{display:none}body{overflow:visible}}
+</style>
+</head>
+<body>
+<div id="viewport"><main id="stage" aria-label="Interactive booking simulation">
+<header><div><h1>Kyoto: three bookings, one isolated retry.</h1><p>Explanatory simulation of examples/05_vacation_booking.ts · NOT a live scheduler · illustrative event IDs</p></div><div class="controls"><button id="back" aria-label="Previous step">← Back</button><button id="next" aria-label="Next step">Next →</button><button id="play" aria-pressed="false">Play</button><button id="reset">Reset</button><select id="jump" aria-label="Jump to booking step"></select></div></header>
+<section id="banner" aria-live="polite"><h2 id="stepTitle"></h2><p id="explanation"></p></section>
+<div id="content">
+  <section class="panel" id="codePanel"><h2>TypeScript / focused source excerpts <span id="lineLabel"></span></h2><pre id="code" aria-label="Highlighted TypeScript code"></pre></section>
+  <div id="right">
+    <section class="panel"><h2>Worker / scheduler topology <span id="joinState"></span></h2>
+      <svg id="topology" viewBox="0 0 750 190" role="img" aria-label="Client, scheduler, worker model and three tool activities">
+        <path d="M135 45H198M355 45H422M596 45H644V108M505 76V108M505 92H345V108"/>
+        <g id="node-client"><rect x="5" y="12" width="130" height="65" rx="10"/><text x="20" y="38">Client</text><text class="sub state" x="20" y="60">ready</text></g>
+        <g id="node-dts"><rect x="198" y="12" width="157" height="65" rx="10"/><text x="215" y="38">DTS scheduler</text><text class="sub state" x="215" y="60">idle</text></g>
+        <g id="node-model"><rect x="422" y="12" width="174" height="65" rx="10"/><text x="439" y="38">Worker / model</text><text class="sub state" x="439" y="60">idle</text></g>
+        <g id="node-flight"><rect x="269" y="108" width="150" height="70" rx="10"/><text x="285" y="136">Flight activity</text><text class="sub state" x="285" y="161">not scheduled</text></g>
+        <g id="node-hotel"><rect x="432" y="108" width="150" height="70" rx="10"/><text x="448" y="136">Hotel activity</text><text class="sub state" x="448" y="161">not scheduled</text></g>
+        <g id="node-car"><rect x="595" y="108" width="150" height="70" rx="10"/><text x="611" y="136">Car activity</text><text class="sub state" x="611" y="161">not scheduled</text></g>
+        <text x="5" y="119" class="sub">Same orchestration:</text><text x="5" y="140">vacation-demo-42</text><text x="5" y="169" class="sub">whenAll joins native Tasks</text>
+      </svg>
+    </section>
+    <section class="panel"><h2>Live simulation ledger <span id="ledgerCount"></span></h2><table id="ledger"><thead><tr><th>Tool</th><th>Attempts</th><th>Committed effects</th><th>Result</th></tr></thead><tbody></tbody></table></section>
+    <section class="panel"><h2>Worker + replay trace <span id="modelCalls"></span></h2><div id="trace"></div></section>
+  </div>
+</div>
+<section id="timeline" aria-label="Illustrative protobuf history timeline"></section>
+<footer><span id="counter" aria-live="polite"></span><div id="progress" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="11"><div id="fill"></div></div><a href="durable-vercel-ai-dts.html#booking">← Deck</a><a href="../blog/debugging-durable-agents.md">Debugging guide</a><button id="notes" aria-pressed="false">N · Notes</button><button id="theme">Light / dark</button><span>← → · Home / End · Space play</span></footer>
+<aside id="notesbox" role="region" aria-label="Walkthrough speaker notes" hidden></aside>
+</main></div>
+<script>
+(() => {
+  if (!new URLSearchParams(location.search).has("scoutTheme")) document.documentElement.dataset.theme = "dark";
+  const code = [
+    'const policy = new ToolPolicy({',
+    '  retryPolicy: new RetryPolicy({',
+    '    maxNumberOfAttempts: 3,',
+    '    firstRetryIntervalInMilliseconds: 10,',
+    '  }),',
+    '});',
+    'const agent = new DurableAgent({',
+    '  name: "vacation", maxConcurrency: 3,',
+    '  model: scriptedModel(nextBookingTurn),',
+    '  tools: { flight, hotel, car },',
+    '});',
+    '// Each booking tool uses this execution body:',
+    'execute: ({ destination }, { durable }) => {',
+    '  if (kind === "CAR" && ++carAttempts === 1)',
+    '    throw new Error("Transient car API outage");',
+    '  const old = bookings.get(durable.idempotencyKey);',
+    '  if (old) return old;',
+    '  const value = `${kind}-${destination}`;',
+    '  bookings.set(durable.idempotencyKey, value);',
+    '  return value;',
+    '}',
+    'const handle = await api.start("Book Kyoto", {',
+    '  instanceId, reuseExisting: true,',
+    '});',
+    'const result = await handle.waitForResult();',
+    '// A second identical start attaches to this run.',
+  ];
+  const events = [
+    ["E0","ExecutionStarted"],["E1–E2","init activity"],
+    ["E3–E4","model_step #0"],["E5–E7","3 tools scheduled"],
+    ["E8–E10","flight/hotel done; car failed"],["E11–E12","retry timer"],
+    ["E13–E14","car attempt #2 done"],["E15–E16","history_append"],
+    ["E17–E18","model_step #1"],["E19–E21","commit + complete"],
+  ];
+  const steps = [
+    {title:"1 / Stable client identity",description:"Start one orchestration. An instance ID is execution identity, not a worker process.",
+      lines:[22,23,24],attempts:[0,0,0],effects:[0,0,0],models:0,event:0,
+      nodes:["running","running","","","",""],states:["start","instance created","idle","not scheduled","not scheduled","not scheduled"],
+      trace:["Client submits vacation-demo-42","Worker has compatible registrations"],join:"not started",
+      notes:"The real sample uses a UUID-derived identity so reruns are independent. Here the stable demo ID makes the state easy to follow. Backend atomic create, not a preflight query alone, guards concurrent duplicate starts."},
+    {title:"2 / Initialize the conversation",description:"A worker activity appends the prompt. Replay never hydrates external storage on its own.",
+      lines:[7,8,9,10,11],attempts:[0,0,0],effects:[0,0,0],models:0,event:1,
+      nodes:["done","running","running","","",""],states:["waiting","init receipt","ready","not scheduled","not scheduled","not scheduled"],
+      trace:["agent__vacation__init completes","Native message history is preserved"],join:"not started",
+      notes:"This sample uses inline history. Pointer mode would return __history_ref__ and hydrate in worker activities. The timeline omits orchestration work-item details and uses illustrative event ranges, not captured scheduler sequence numbers."},
+    {title:"3 / One model decision",description:"The native provider emits flight, hotel and car calls. Their IDs and validated inputs become pending work.",
+      lines:[8,9,10],attempts:[0,0,0],effects:[0,0,0],models:1,event:2,
+      nodes:["done","running","done","","",""],states:["waiting","model receipt","3 tool calls","not scheduled","not scheduled","not scheduled"],
+      trace:["model_step: stepCountIs(1)","SDK parses input once; execute is stripped"],join:"3 unresolved calls",
+      notes:"The scripted model implements the native SDK interface. It removes model variance from the execution experiment. Provider-completed or SDK-resolved calls would not be scheduled again. This scene shows unresolved client tool calls."},
+    {title:"4 / Fan out once",description:"maxConcurrency: 3 creates one native whenAll batch. Each booking keeps an independent retry domain.",
+      lines:[1,2,3,4,8,10,13],attempts:[1,1,1],effects:[0,0,0],models:1,event:3,
+      nodes:["done","running","done","running","running","running"],states:["waiting","3 activities","receipt reused","attempt 1","attempt 1","attempt 1"],
+      trace:["Generator yields whenAll(tasks)","No new model call while tools are pending"],join:"completed: 0 / 3",
+      notes:"Smaller maxConcurrency would produce deterministic chunks with stable result ordering. Scheduling one giant vacation activity would lose per-tool retry isolation; that is not how this engine is structured."},
+    {title:"5 / Two receipts, one failure",description:"Flight and hotel commit. Car throws before its ledger insert. The vacation itself is not retried.",
+      lines:[14,15,18,19,20],attempts:[1,1,1],effects:[1,1,0],models:1,event:4,
+      nodes:["done","running","done","done","done","failed"],states:["waiting","retry policy","receipt reused","FLIGHT-Kyoto","HOTEL-Kyoto","attempt 1 failed"],
+      trace:["Flight + hotel have TaskCompleted","Car has TaskFailed, no committed booking"],join:"completed: 2 / 3",
+      notes:"Effects and attempts are deliberately separate counters. The sample throws before the first car mutation. This does not prove arbitrary failures cannot happen after a real external system commits. Such failures require downstream idempotency."},
+    {title:"6 / Durable backoff",description:"The scheduler retains the retry timing. No worker needs to sleep for the backoff period.",
+      lines:[2,3,4],attempts:[1,1,1],effects:[1,1,0],models:1,event:5,
+      nodes:["done","retry","done","done","done","retry"],states:["waiting","retry timer","receipt reused","receipt reused","receipt reused","awaiting retry"],
+      trace:["Backoff is durable scheduling","No repeat of successful siblings"],join:"completed: 2 / 3",
+      notes:"The configured first retry interval is 10 ms in the checked-in teaching script. This animation advances manually, so its display time is not a measurement of that delay. Internal SDK retry scheduling is summarized by the illustrative timer scene."},
+    {title:"7 / Retry only the car",description:"Attempt two returns CAR-Kyoto with the same deterministic mutation key. Flight and hotel stay at one attempt.",
+      lines:[13,14,16,17,18,19,20],attempts:[1,1,2],effects:[1,1,1],models:1,event:6,
+      nodes:["done","running","done","done","done","done"],states:["waiting","all tool receipts","receipt reused","receipt reused","receipt reused","CAR-Kyoto"],
+      trace:["carAttempts = 2; ledger.size = 3","Effect key is stable across activity retry"],join:"ready 3 / 3",
+      notes:"The effect key is sha256(instanceId:agentName:invocationId:step:toolCallId). A transactional external system must atomically deduplicate that key with the mutation. The local Map demonstrates the contract, not a distributed transaction."},
+    {title:"8 / Join and preserve native results",description:"History append constructs native ToolResultPart values in call order. String results remain text output.",
+      lines:[10,20,25],attempts:[1,1,2],effects:[1,1,1],models:1,event:7,
+      nodes:["done","running","running","done","done","done"],states:["waiting","history appended","next turn ready","receipt reused","receipt reused","receipt reused"],
+      trace:["whenAll resolves with indexed outcomes","toModelOutput preserves native formatting"],join:"joined 3 / 3",
+      notes:"Custom toModelOutput remains authoritative. Default string output is text; undefined is JSON null in the installed AI SDK. Provider metadata/options and pre-turn tool execution messages retain native semantics."},
+    {title:"9 / Final model step",description:"The second provider request sees all three native tool results and produces the itinerary.",
+      lines:[9,25],attempts:[1,1,2],effects:[1,1,1],models:2,event:8,
+      nodes:["done","running","done","done","done","done"],states:["waiting","terminal result","Trip confirmed","receipt reused","receipt reused","receipt reused"],
+      trace:["Model invocation count = 2","Output is finalized before completion"],join:"model finished",
+      notes:"A custom stop or stepCountIs condition can also terminate. Every terminal path finalizes text or validates structured output. Completed native steps are persisted for hooks and stopping conditions."},
+    {title:"10 / Commit the run",description:"The handle hydrates the final result. Three effects, four total tool attempts, two model calls.",
+      lines:[25],attempts:[1,1,2],effects:[1,1,1],models:2,event:9,
+      nodes:["done","done","done","done","done","done"],states:["result received","completed","receipt saved","receipt reused","receipt reused","receipt reused"],
+      trace:["Trip confirmed: FLIGHT-Kyoto, HOTEL-Kyoto, CAR-Kyoto","assert ledger.size === 3; carAttempts === 2"],join:"complete",
+      notes:"The result and transcript are separate from the bounded operational status stream. Use the actual example and the anatomy script to inspect real messages, receipts and protobuf bytes."},
+    {title:"11 / Duplicate start attaches",description:"The same instance + reuseExisting returns the same result. No new tools or model calls run.",
+      lines:[22,23,24,25,26],attempts:[1,1,2],effects:[1,1,1],models:2,event:9,
+      nodes:["done","done","done","done","done","done"],states:["reconnected","same completed run","no new model call","not repeated","not repeated","not repeated"],
+      trace:["Second client start is idempotent","Replay ≠ rerun of committed effects"],join:"same completion",
+      notes:"Client start idempotency and downstream effect idempotency solve different races. For actual abrupt worker death, run example 08 with the emulator: A commits preparation, dies, approval is buffered with zero workers, B completes the same instance. Offline replacement is not OS-process crash proof."},
+  ];
+  const escape = value => value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  function highlight(source) {
+    const re = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b(?:const|new|return|if|throw|await)\b|\b\d+\b/g;
+    let html = "", last = 0;
+    for (const match of source.matchAll(re)) {
+      html += escape(source.slice(last,match.index));
+      const token = match[0], kind = token.startsWith("//") ? "comment" : /^["`]/.test(token) ? "str" : /^\d/.test(token) ? "num" : "kw";
+      html += `<span class="${kind}">${escape(token)}</span>`; last = match.index + token.length;
+    }
+    return html + escape(source.slice(last));
+  }
+  const lineElements = code.map((line,i) => {
+    const span = document.createElement("span"); span.className = "code-line";
+    span.innerHTML = `<span class="line-no">${i+1}</span>${highlight(line)}`;
+    document.getElementById("code").append(span); return span;
+  });
+  const jump = document.getElementById("jump");
+  steps.forEach((step,i) => { const option = document.createElement("option"); option.value = String(i); option.textContent = step.title; jump.append(option); });
+  let current = 0, timer, showNotes = false;
+  const names = ["Flight","Hotel","Car"], ids = ["client","dts","model","flight","hotel","car"];
+  function render(index, hash = true) {
+    current = Math.max(0,Math.min(steps.length-1,index));
+    const step = steps[current];
+    document.getElementById("stepTitle").textContent = step.title;
+    document.getElementById("explanation").textContent = step.description;
+    document.getElementById("lineLabel").textContent = `lines ${step.lines.join(", ")}`;
+    lineElements.forEach((line,i) => line.classList.toggle("active-line",step.lines.includes(i+1)));
+    ids.forEach((id,i) => {
+      const node = document.getElementById(`node-${id}`); node.setAttribute("class",step.nodes[i]);
+      node.querySelector(".state").textContent = step.states[i];
+    });
+    const body = document.querySelector("#ledger tbody"); body.replaceChildren();
+    names.forEach((name,i) => {
+      const row = body.insertRow();
+      [name,step.attempts[i],step.effects[i],step.effects[i] ? `${name.toUpperCase()}-Kyoto` : "—"].forEach(value => { row.insertCell().textContent = String(value); });
+      if (step.effects[i]) row.lastChild.className = "ok";
+    });
+    document.getElementById("ledgerCount").textContent = `${step.effects.reduce((a,b)=>a+b,0)} effects / 3`;
+    document.getElementById("modelCalls").textContent = `${step.models} model ${step.models === 1 ? "call" : "calls"}`;
+    document.getElementById("joinState").textContent = step.join;
+    const trace = document.getElementById("trace"); trace.replaceChildren();
+    step.trace.forEach((message,i) => { const item = document.createElement("div"); item.className = "trace-item"; const label = document.createElement("strong"); label.textContent = i === 0 ? "Observed state" : "Why it matters"; item.append(label,document.createTextNode(message)); trace.append(item); });
+    const timeline = document.getElementById("timeline"); timeline.replaceChildren();
+    events.forEach((event,i) => {
+      const item = document.createElement("div"); item.className = `event ${i > step.event ? "future" : i === step.event ? "current" : ""}`;
+      const label = document.createElement("b"); label.textContent = event[0]; item.append(label,document.createTextNode(event[1])); timeline.append(item);
+    });
+    document.getElementById("counter").textContent = `Step ${current+1} / ${steps.length}`;
+    document.getElementById("fill").style.width = `${(current+1)/steps.length*100}%`;
+    document.getElementById("progress").setAttribute("aria-valuenow",String(current+1));
+    document.getElementById("back").disabled = current === 0; document.getElementById("next").disabled = current === steps.length-1;
+    document.getElementById("notesbox").textContent = step.notes; document.getElementById("notesbox").hidden = !showNotes;
+    jump.value = String(current);
+    if (hash) history.replaceState(null,"",`#step-${current+1}`);
+    if (current === steps.length-1) stop();
+  }
+  function stop() { clearInterval(timer); timer = undefined; document.getElementById("play").textContent = "Play"; document.getElementById("play").setAttribute("aria-pressed","false"); }
+  function play() {
+    if (timer) { stop(); return; }
+    if (current === steps.length-1) render(0);
+    document.getElementById("play").textContent = "Pause"; document.getElementById("play").setAttribute("aria-pressed","true");
+    timer = setInterval(() => render(current+1),3000);
+  }
+  function move(index) { stop(); render(index); }
+  function notes() { showNotes = !showNotes; document.getElementById("notes").setAttribute("aria-pressed",String(showNotes)); render(current,false); }
+  function fromHash() { const match = /^#step-(\d+)$/.exec(location.hash); move(match ? Number(match[1])-1 : 0); }
+  function fit() { document.getElementById("stage").style.transform = `scale(${Math.min(innerWidth/1600,innerHeight/900)})`; }
+  document.getElementById("back").onclick = () => move(current-1);
+  document.getElementById("next").onclick = () => move(current+1);
+  document.getElementById("reset").onclick = () => move(0);
+  document.getElementById("play").onclick = play; document.getElementById("notes").onclick = notes;
+  document.getElementById("theme").onclick = () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
+  jump.onchange = () => move(Number(jump.value));
+  addEventListener("keydown",event => {
+    if (event.target.closest("select,input,textarea") || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (["ArrowRight","ArrowLeft","PageDown","PageUp","Home","End"," ","n","N"].includes(event.key)) event.preventDefault();
+    if (["ArrowRight","PageDown"].includes(event.key)) move(current+1);
+    else if (["ArrowLeft","PageUp"].includes(event.key)) move(current-1);
+    else if (event.key === "Home") move(0);
+    else if (event.key === "End") move(steps.length-1);
+    else if (event.key === " ") play();
+    else if (event.key.toLowerCase() === "n") notes();
+  });
+  addEventListener("resize",fit); addEventListener("hashchange",fromHash);
+  addEventListener("visibilitychange",() => { if (document.hidden) stop(); });
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

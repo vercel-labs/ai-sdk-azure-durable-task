@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.x', '24.x']
+        ai-version: ['6.0.303', '7.0.172']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+        if: matrix.ai-version == '6.0.303'
+      - name: Use npm 11 for alternate SDK resolution on Node 22
+        if: matrix.node-version == '22.x' && matrix.ai-version == '7.0.172'
+        run: npm install --global npm@11.8.0 --ignore-scripts
+      - name: Select SDK 7 for dual-major qualification
+        if: matrix.ai-version == '7.0.172'
+        run: |
+          cp package.json package.json.bak
+          mv package-lock.json package-lock.json.bak
+          restore_manifests() {
+            mv package.json.bak package.json
+            mv package-lock.json.bak package-lock.json
+          }
+          trap restore_manifests EXIT
+          npm pkg set devDependencies.ai=${{ matrix.ai-version }}
+          npm pkg set 'devDependencies.@ai-sdk/react=4.0.176'
+          npm install --ignore-scripts
+          npm audit
+          restore_manifests
+          trap - EXIT
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:package
+      - run: npm run examples
+      - run: npm audit
+        if: matrix.ai-version == '6.0.303'
+      - run: npm run qualify:artifact -- --ai-version=${{ matrix.ai-version }}
+
+  emulator-e2e:
+    runs-on: ubuntu-latest
+    env:
+      DTS_EMULATOR: 127.0.0.1:18080
+      DTS_TASKHUB: vercel-ai
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.x'
+      - run: npm ci
+      - run: npm run build
+      - name: Start DTS Emulator
+        run: docker run -d --name dts-emulator -e DTS_USE_DYNAMIC_TASK_HUBS=true -p 127.0.0.1:18080:8080 mcr.microsoft.com/dts/dts-emulator@sha256:82ceb7df2fdfc2e22b0013c7b87b7a8e443bcd220d4fb37c32ced8ee23438719
+      - name: Wait for DTS Emulator
+        run: |
+          node --input-type=module <<'NODE'
+          import { DurableTaskAzureManagedClientBuilder } from "@microsoft/durabletask-js-azuremanaged";
+          const client = new DurableTaskAzureManagedClientBuilder()
+            .endpoint(`http://${process.env.DTS_EMULATOR}`, process.env.DTS_TASKHUB, null)
+            .build();
+          const deadline = Date.now() + 60_000;
+          let timer;
+          const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error("DTS Emulator readiness timed out")), 60_000);
+          });
+          try {
+            while (true) {
+              try {
+                // A missing instance is expected; a successful RPC proves Kestrel is ready.
+                await Promise.race([client.getOrchestrationState("__readiness_probe__"), timeout]);
+                console.log("DTS Emulator is ready for gRPC calls");
+                break;
+              } catch (error) {
+                if (Date.now() >= deadline) throw new Error("DTS Emulator did not become ready within 60s", { cause: error });
+                console.log(`Waiting for DTS Emulator gRPC: ${error.message}`);
+                await new Promise(resolve => setTimeout(resolve, Math.min(1_000, deadline - Date.now())));
+              }
+            }
+          } finally {
+            clearTimeout(timer);
+            await client.stop();
+          }
+          NODE
+      - run: npm run test:emulator
+      - run: npm run examples:emulator
+      - name: Emulator diagnostics and cleanup
+        if: always()
+        run: |
+          docker logs dts-emulator || true
+          docker rm -f dts-emulator || true

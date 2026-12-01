@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en" data-palette="github">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I killed my AI worker. It finished anyway. | Durable Vercel AI</title>
+<link rel="icon" href="data:,">
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+html[data-theme="dark"][data-palette="github"]{
+  --cp-bg:#0d1117;--cp-bg-elevated:#161b22;--cp-surface:#161b22;
+  --cp-surface-soft:#21262d;--cp-border:#30363d;--cp-text:#e6edf3;
+  --cp-text-muted:#9aa7b5;--cp-panel-strong:#161b22;
+}
+html[data-theme="light"]{--cp-success:#166534;--cp-warning:#8a4b00}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:var(--cp-bg);color:var(--cp-text);font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif}
+#viewport{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;flex:none;width:1600px;height:900px;transform-origin:center;background:var(--cp-bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:64px 80px 100px;display:flex;flex-direction:column;gap:24px}
+.slide[hidden]{display:none}.eyebrow{font-size:18px;letter-spacing:.15em;text-transform:uppercase;color:var(--cp-accent);font-weight:700}
+h1{font-size:88px;line-height:1.07;letter-spacing:-.045em;margin:4px 0 12px}h2{font-size:54px;line-height:1.12;letter-spacing:-.025em;margin:0 0 4px}h3{font-size:27px;line-height:1.2;margin:0 0 16px}
+p{font-size:26px;line-height:1.45;margin:0}small,.small{font-size:19px;line-height:1.4}.muted{color:var(--cp-text-muted)}.accent{color:var(--cp-accent)}.ok{color:var(--cp-success)}.warn{color:var(--cp-warning)}.danger{color:var(--cp-danger)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;min-height:0}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.grow{flex:1;min-height:0}
+.card{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;padding:28px}.card p{font-size:24px}.card .small{font-size:19px}.callout{padding:24px 28px;border:1px solid var(--cp-accent);background:var(--cp-accent-soft);border-radius:16px}
+.stat{font-size:72px;font-weight:750;letter-spacing:-.045em;line-height:1.1;color:var(--cp-accent)}.badge{display:inline-block;border:1px solid var(--cp-border);border-radius:10px;padding:9px 14px;font-size:18px;margin:0 8px 8px 0}
+pre{margin:0;padding:28px;border-radius:16px;border:1px solid var(--cp-border);background:var(--cp-surface);font:22px/1.5 Consolas,"Courier New",Courier,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font-family:Consolas,"Courier New",Courier,monospace}.code-title{font-size:18px;color:var(--cp-text-muted);margin-bottom:12px}.kw{color:var(--cp-accent)}.str{color:var(--cp-success)}.comment{color:var(--cp-text-muted)}.num{color:var(--cp-warning)}
+table{border-collapse:collapse;width:100%;font-size:23px;line-height:1.25}th,td{text-align:left;padding:15px 16px;border-bottom:1px solid var(--cp-border)}th{color:var(--cp-text-muted);font-weight:600}.dense{font-size:18px}.dense th,.dense td{padding:9px 12px}.bench{font-size:17px;white-space:nowrap}.bench th,.bench td{padding:8px 10px}.bench td:nth-child(n+2){font-variant-numeric:tabular-nums}.bench tr:nth-child(4n){background:var(--cp-surface)}
+.slide:has([data-benchmark]){gap:16px}.slide:has([data-benchmark]) h2{font-size:44px}.bench{line-height:1.15}.bench th,.bench td{padding:3px 10px}
+.flow{width:100%;height:auto;max-height:390px;display:block}.flow text{font-family:"Segoe UI",sans-serif;fill:var(--cp-text);font-size:23px}.flow .sub{font-size:18px;fill:var(--cp-text-muted)}.flow rect{fill:var(--cp-surface);stroke:var(--cp-border);stroke-width:2}.flow path,.flow line{stroke:var(--cp-accent);stroke-width:3;fill:none}.flow .good{stroke:var(--cp-success)}.flow .bad{stroke:var(--cp-danger)}.flow circle{fill:var(--cp-accent)}
+.notes{display:none}#notesbox{position:absolute;left:56px;right:56px;bottom:86px;max-height:260px;overflow:auto;padding:24px 30px;background:var(--cp-panel-strong);border:2px solid var(--cp-accent);border-radius:16px;z-index:4;font-size:23px;line-height:1.45;box-shadow:var(--cp-shadow)}
+#notesbox[hidden]{display:none}#controls{position:absolute;left:80px;right:80px;bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:17px;color:var(--cp-text-muted);z-index:5}
+.buttons{display:flex;align-items:center;gap:10px}button,select{font:inherit;padding:10px 16px;border:1px solid var(--cp-border-strong);border-radius:10px;background:var(--cp-surface);color:var(--cp-text);cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{border-color:var(--cp-accent);outline:2px solid var(--cp-accent)}button:disabled{opacity:.35;cursor:default}a{color:var(--cp-link)}
+#bar{position:absolute;left:0;bottom:0;width:100%;height:5px;background:var(--cp-border)}#progress{height:100%;background:var(--cp-accent)}.hero{justify-content:center}.hero h1{max-width:1250px}.step-number{font-size:40px;color:var(--cp-accent);display:block;margin-bottom:12px}
+@media print{@page{size:1600px 900px;margin:0}body{overflow:visible}#viewport{display:block;height:auto;width:auto}#stage{transform:none!important;height:auto;overflow:visible}.slide,.slide[hidden]{display:flex;position:relative;width:1600px;height:900px;break-after:page}#controls,#bar,#notesbox{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><main id="stage" aria-label="Durable Vercel AI presentation">
+<section class="slide hero" id="story">
+  <div class="eyebrow">Tamir Dresher / engineering field notes</div>
+  <h1>I killed my AI worker.<br><span class="accent">It finished anyway.</span></h1>
+  <p>Native Vercel AI SDK 6.<br>Committed execution on Azure Durable Task Scheduler.</p>
+  <svg class="flow" viewBox="0 0 1420 160" role="img" aria-label="Worker A hands off through persisted DTS history to Worker B"><rect x="0" y="30" width="360" height="100" rx="16"/><rect x="530" y="30" width="360" height="100" rx="16"/><rect x="1060" y="30" width="360" height="100" rx="16"/><path d="M375 80H510M905 80H1040"/><text x="28" y="75">Worker A: prepare</text><text class="sub" x="28" y="108">Then the process dies</text><text x="558" y="75">DTS: receipts + gate</text><text class="sub" x="558" y="108">Approval arrives with zero workers</text><text x="1088" y="75">Worker B: release</text><text class="sub" x="1088" y="108">Same instance, different PID</text></svg>
+  <div><span class="badge">Node 22.15+</span><span class="badge">DTS JS 0.4.0</span><span class="badge">Experimental / private package</span></div>
+  <aside class="notes">The claim is about scheduler-committed model/tool results, not every external side effect. This is an experimental integration, not an official supported SDK. The actual process interruption is example 08 against the local emulator; offline worker replacement is a different evidence layer.</aside>
+</section>
+<section class="slide" id="native" hidden>
+  <div class="eyebrow">01 / establish the native mental model</div><h2>An AI SDK agent is a protocol loop.</h2>
+  <div class="cols"><div><div class="code-title">TypeScript / native AI SDK</div><pre data-code>const result = await generateText({
+  model,
+  tools: { lookup: tool({ inputSchema, execute }) },
+  output: Output.object({ schema }),
+  stopWhen: stepCountIs(3),
+});</pre></div><div><div class="code-title">C# / conceptual Microsoft.Extensions.AI</div><pre data-code>// Chat pipeline + typed AI functions
+IChatClient client = chatPipeline;
+var response = await client.GetResponseAsync(
+    messages, options);
+// Pipeline is not a workflow event log.</pre></div></div>
+  <svg class="flow" viewBox="0 0 1420 175" role="img" aria-label="Messages flow to model, tool calls, tool results and next model"><rect x="0" y="30" width="290" height="110" rx="16"/><rect x="370" y="30" width="290" height="110" rx="16"/><rect x="740" y="30" width="290" height="110" rx="16"/><rect x="1110" y="30" width="310" height="110" rx="16"/><path d="M300 85H355M670 85H725M1040 85H1095"/><text x="24" y="76">Messages + schemas</text><text x="394" y="76">Provider decision</text><text x="764" y="76">Native tool results</text><text x="1134" y="76">Next model / stop</text><text x="24" y="112" class="sub">Full protocol, not a string</text><text x="394" y="112" class="sub">Calls and provider metadata</text><text x="764" y="112" class="sub">Custom toModelOutput</text><text x="1134" y="112" class="sub">Structured validation</text></svg>
+  <p class="muted">Companion: docs/blog/examples/vercel_ai_primitives_demo.ts</p>
+  <aside class="notes">The native companion produces answer 42 after two provider calls. stepCountIs(3) does not force three requests. Model wrappers are comparable to DelegatingChatClient; they run inside a model activity and do not by themselves provide durable execution.</aside>
+</section>
+<section class="slide" id="fidelity" hidden>
+  <div class="eyebrow">02 / native semantics are the feature</div><h2>Preserve the protocol before adding retries.</h2>
+  <div class="four"><div class="card"><span class="step-number">01</span><h3>Resolved work</h3><p>Do not rerun provider-completed calls or duplicate SDK validation errors.</p></div><div class="card"><span class="step-number">02</span><h3>Transforms</h3><p>Native call.input is already validated. Parse only raw human overrides again.</p></div><div class="card"><span class="step-number">03</span><h3>Step context</h3><p>Persist effective prepared JSON context for tools, hooks and the next step.</p></div><div class="card"><span class="step-number">04</span><h3>Output</h3><p>Strings are text. Undefined is JSON null. Native multimodal conversion survives.</p></div></div>
+  <div class="callout"><p><code>prepareStep → model → needsApproval → execute → onStepFinish → stopWhen</code></p><p class="small muted">Worker hooks receive native-shaped persisted step data, not a lossy JSON spread.</p></div>
+  <aside class="notes">The installed ai 6.0.303 createToolModelOutput maps undefined to JSON null, not empty text. onFinish runs after valid output. Every terminal outer stop finalizes output, including turns whose tool work was entirely resolved by the SDK.</aside>
+</section>
+<section class="slide" id="three-roles" hidden>
+  <div class="eyebrow">03 / ownership</div><h2>A transcript is not an execution engine.</h2>
+  <div class="three"><div class="card"><span class="stat">Client</span><p>Start / reconnect<br>Approve / upgrade<br>Hydrate the final answer</p></div><div class="card"><span class="stat">DTS</span><p>Dispatch / receipts<br>Durable timers / events<br>Committed execution history</p></div><div class="card"><span class="stat">Worker</span><p>Deterministic generator<br>Model / tool activities<br>Live dependency scopes</p></div></div>
+  <div class="callout"><p>Transcript storage answers <b>what was said?</b><br>Scheduler history answers <b>what work committed, and what happens next?</b></p></div>
+  <p class="muted">Think Microsoft.Extensions.AI + Microsoft.DurableTask, not a bigger chat-message table.</p>
+  <aside class="notes">The client does not execute the model. A history store does not drive retry or failover. Workers can be replaced only when the replacement has compatible registrations and access to required shared storage.</aside>
+</section>
+<section class="slide" id="surfaces" hidden>
+  <div class="eyebrow">04 / dual authoring surfaces</div><h2>Own a run. Or compose inside one.</h2>
+  <div class="cols"><div class="card"><h3>A / application-owned handle</h3><pre data-code>const agent = attachDurability(config);
+agent.register(worker);
+const api = agent.client(dtsClient);
+const handle = await api.start(prompt, {
+  instanceId: "request-42",
+  reuseExisting: true,
+});
+const result = await handle.waitForResult();</pre></div><div class="card"><h3>B / workflow composition</h3><pre data-code>async function* pipeline(ctx) {
+  const draft = yield* agent
+    .runInOrchestration(ctx, prompt);
+  return yield ctx.callActivity(
+    "verify", draft.text);
+}
+// Or yield* durableGenerateText(ctx, ...)
+// Explicit retained ToolLoopAgent settings.</pre></div></div>
+  <p class="muted">No private settings reflection. No arbitrary Promise stack persistence. No workflow compiler.</p>
+  <aside class="notes">attachDurability accepts config directly, or a native agent plus explicit retained settings. Composition returns serializable orchestration output; it cannot transparently roll over the surrounding owner graph.</aside>
+</section>
+<section class="slide" id="stepper" hidden>
+  <div class="eyebrow">05 / deterministic generator turn stepper</div><h2>Replay decisions. Keep I/O on workers.</h2>
+  <svg class="flow" viewBox="0 0 1420 340" role="img" aria-label="Model activity returns pending calls to a generator which yields parallel tool activities and then another model activity"><rect x="0" y="100" width="335" height="150" rx="16"/><rect x="450" y="100" width="335" height="150" rx="16"/><rect x="930" y="15" width="490" height="85" rx="16"/><rect x="930" y="130" width="490" height="85" rx="16"/><rect x="930" y="245" width="490" height="85" rx="16"/><path d="M350 175H435M800 175H870V57H915M870 175H915M870 175V287H915"/><text x="28" y="146">model_step activity</text><text x="28" y="184" class="sub">generateText / streamText</text><text x="28" y="220" class="sub">stopWhen: stepCountIs(1)</text><text x="478" y="146">async function* engine</text><text x="478" y="184" class="sub">Gate unresolved calls</text><text x="478" y="220" class="sub">yield whenAll(tasks)</text><text x="958" y="52">Tool / flight</text><text x="958" y="82" class="sub">Independent activity receipt</text><text x="958" y="167">Tool / hotel</text><text x="958" y="197" class="sub">Worker depsFactory</text><text x="958" y="282">Tool / car</text><text x="958" y="312" class="sub">Retry only this failed sibling</text></svg>
+  <pre data-code>const turn = yield ctx.callActivity("agent__name__model_step", state);
+const outcomes = yield whenAll(tasks); // native DTS Tasks, stable chunk order
+// Append native results on a worker; yield the next model step.</pre>
+  <aside class="notes">The schematic omits init/history append/commit for clarity. Tools' execute and native approval hooks are removed from the one-step SDK call. The SDK still validates schemas and returns native messages. The DTS executor requires Symbol.asyncIterator; this is not a V8 microtask trampoline.</aside>
+</section>
+<section class="slide" id="booking" hidden>
+  <div class="eyebrow">06 / Kyoto, three bookings</div><h2>The car failed. The vacation did not restart.</h2>
+  <div class="cols"><pre data-code>const policy = new ToolPolicy({
+  retryPolicy: new RetryPolicy({
+    maxNumberOfAttempts: 3,
+    firstRetryIntervalInMilliseconds: 10,
+  }),
+});
+// Each booking forwards durable.idempotencyKey.
+// maxConcurrency: 3 joins one stable batch.</pre><div class="three"><div class="card"><h3>Flight</h3><span class="stat">1</span><p class="small">attempt / effect</p></div><div class="card"><h3>Hotel</h3><span class="stat">1</span><p class="small">attempt / effect</p></div><div class="card"><h3>Car</h3><span class="stat">2</span><p class="small">attempts / 1 effect</p></div></div></div>
+  <div class="callout"><p><code>ledger.size === 3</code> &nbsp; <code>carAttempts === 2</code></p><p class="small muted">A second start with reuseExisting reconnects; it does not book another trip.</p></div>
+  <p><a href="vacation-booking-walkthrough.html">Open the interactive code + topology + ledger animator →</a></p>
+  <aside class="notes">Example 05 intentionally throws on the first car attempt before its mutation. The Map ledger illustrates downstream deduplication; use a transactional durable ledger in a real booking service. The animator is a simulation, not a live dashboard.</aside>
+</section>
+<section class="slide" id="wire" hidden>
+  <div class="eyebrow">07 / inspect the actual wire</div><h2>One logical turn, separate receipts.</h2>
+  <table><thead><tr><th>Boundary</th><th>Persisted evidence</th><th>Replay behavior</th></tr></thead><tbody><tr><td>Model decision</td><td>TaskScheduled / TaskCompleted</td><td>Reuse recorded call descriptors</td></tr><tr><td>Flight + hotel</td><td>Independent successful activity results</td><td>Do not execute committed work again</td></tr><tr><td>Car failure</td><td>Failure plus durable retry timing</td><td>Retry car under its own policy</td></tr><tr><td>Join + append</td><td>Native tool-result message history</td><td>Preserve call IDs and provider options</td></tr><tr><td>Final model</td><td>Validated terminal output</td><td>Hydrate client result</td></tr></tbody></table>
+  <pre data-code>node --import tsx docs\blog\examples\dts_anatomy.ts
+// Prints real pb.HistoryEvent objects and actual activity execution order.</pre>
+  <aside class="notes">Event sequence IDs and scheduled task IDs are not the same diagnostic field. The table describes boundaries, not a fabricated exact event count. The benchmark measures serializeBinary bytes on actual protobuf HistoryEvent objects.</aside>
+</section>
+<section class="slide" id="crash" hidden>
+  <div class="eyebrow">08 / actual process recovery</div><h2>Kill A. Approve with zero workers. Start B.</h2>
+  <div class="three"><div class="card"><h3>Worker A / first process</h3><p>model_0<br>prepare<br>model_1</p><p class="danger">Abruptly terminated</p></div><div class="card"><h3>DTS / same instance</h3><p>Committed results<br>Persisted approval gate<br>Buffered external event</p><p class="warn">No worker alive</p></div><div class="card"><h3>Worker B / second process</h3><p>Replay receipts<br>release<br>model_2</p><p class="ok">Completes the original run</p></div></div>
+  <pre data-code>node --import tsx examples\08_two_process_crash_recovery.ts `
+  --endpoint 127.0.0.1:18080 --taskhub vercel-ai</pre>
+  <p class="small muted">Recorded implementation-pin run; instance crash-f006a8d1-17b6-40f2-be01-5200fd3aa0c2. IDs vary on rerun.</p>
+  <aside class="notes">The supervisor forks and kills only its own child PIDs. Same identity plus different PIDs plus effect ledger is the proof. Offline example 08 instead replaces executor workers inside one process. It is not advertised as an OS-process crash.</aside>
+</section>
+<section class="slide" id="window" hidden>
+  <div class="eyebrow">09 / the honest caveat</div><h2>An external effect can beat its receipt.</h2>
+  <svg class="flow" viewBox="0 0 1420 200" role="img" aria-label="External booking commits, worker dies before DTS completion, next worker retries with the same key"><rect x="0" y="35" width="310" height="125" rx="16"/><rect x="370" y="35" width="310" height="125" rx="16"/><rect x="740" y="35" width="310" height="125" rx="16"/><rect x="1110" y="35" width="310" height="125" rx="16"/><path d="M320 95H355M690 95H725M1060 95H1095"/><text x="24" y="85">API commits booking</text><text x="24" y="125" class="sub">Business effect exists</text><text x="394" y="85">A dies before receipt</text><text x="394" y="125" class="sub">DTS has no TaskCompleted</text><text x="764" y="85">B may retry the body</text><text x="764" y="125" class="sub">Same mutation key</text><text x="1134" y="85">API deduplicates</text><text x="1134" y="125" class="sub">Then receipt commits</text></svg>
+  <pre data-code>sha256(`${instanceId}:${agentName}:${invocationId}:${step}:${toolCallId}`)</pre>
+  <div class="callout"><p>At-least-once execution.<br><b>Atomic downstream deduplication</b> protects the business mutation.</p></div>
+  <p class="muted">Owned scope: root. Composition: deterministic ctx.newGuid(). Global steps survive rollover.</p>
+  <aside class="notes">An idempotency key is not an exactly-once claim. The downstream system must atomically record the key with the mutation. Timeout and abort cannot roll back a remote committed effect.</aside>
+</section>
+<section class="slide" id="policies" hidden>
+  <div class="eyebrow">10 / selectable tool durability</div><h2>Choose where the function belongs.</h2>
+  <table><thead><tr><th>Mode</th><th>Boundary</th><th>Live deps</th><th>Replay / policy</th></tr></thead><tbody><tr><td><b class="accent">DURABLE</b> / default</td><td>Independent tool activity</td><td>depsFactory</td><td>Optional retry + timeout</td></tr><tr><td>LOCAL / ACTIVITY_INLINE</td><td>Worker activity</td><td>depsFactory</td><td>No automatic retry</td></tr><tr><td>LOCAL / ORCHESTRATOR_INLINE</td><td>Zero activity RPC</td><td>Throwing DepsProxy</td><td>Pure synchronous replay code</td></tr></tbody></table>
+  <div class="cols"><div class="card"><h3>Safe inline example</h3><pre data-code>({ amount }) =&gt; `$${amount.toFixed(2)}`</pre></div><div class="card"><h3>Not safe inline</h3><pre data-code>// No fetch, random clock or live DB.
+// A dependency proxy is not a sandbox.</pre></div></div>
+  <aside class="notes">LOCAL with retry/timeout fails with PolicyConflictError. Activity-inline still has a recorded task boundary and at-least-once recovery risk. Orchestrator-inline cannot return a Promise/async iterable or hydrate pointer history messages.</aside>
+</section>
+<section class="slide" id="deps" hidden>
+  <div class="eyebrow">11 / typed service scopes</div><h2>Persist tenant input. Create live deps on workers.</h2>
+  <div class="cols"><pre data-code>defineDurableAgent({
+  name: "tenant_lookup",
+  model,
+  depsFactory: (tenantId: string) =&gt; ({ tenantId }),
+  tools: bind =&gt; ({
+    lookup: bind({
+      inputSchema: z.object({}),
+      execute: (_args, { deps }) =&gt; deps.tenantId,
+    }),
+  }),
+});</pre><div class="card"><h3>The .NET translation</h3><p>DI is the serialized scope descriptor.<br>D is the worker's live service scope.</p><hr><p><code>CompatibleTools&lt;T, NoInfer&lt;D&gt;&gt;</code></p><p class="small muted">Constructor, attachment and extraction reject incompatible factories. Required child DI requires asTool binding.</p><p class="small">Cleanup / async disposal belongs to the same timeout lifetime as setup + execution.</p></div></div>
+  <aside class="notes">The tool dependency brand remains compatible with native Tool<I,O>. TypeScript generics disappear at runtime, so validate serialized input and authorize tenant selection. The timeout lifecycle includes factory creation and hydration, not only execute.</aside>
+</section>
+<section class="slide" id="approval" hidden>
+  <div class="eyebrow">12 / a gate has an identity</div><h2>A reused call ID is not reused authorization.</h2>
+  <div class="cols"><pre data-code>const pending =
+  await handle.waitForApprovalOrCompletion();
+if ("toolCallId" in pending) {
+  await handle.approve(pending.toolCallId, true, {
+    approvalToken: pending.approvalToken,
+  });
+}
+// Execute-less tool? resolveDeferredCall(...)</pre><div class="card"><span class="stat">7,500 B</span><h3>Maximum customStatus UTF-8 JSON</h3><p>Bounded previews + checkpoint window.<br>Surrogate-safe truncation.<br>Refresh on cursor gaps.</p></div></div>
+  <div class="three"><div class="card"><h3>Gate token</h3><p class="small">Agent + invocation + version + generation + step + call</p></div><div class="card"><h3>whenAny</h3><p class="small">Approval vs upgrade vs durable timer</p></div><div class="card"><h3>Clean the losers</h3><p class="small">timer.cancel() + exact event-waiter pruning</p></div></div>
+  <aside class="notes">Authorize the human outside this handle boundary. Token identity is stale-gate protection, not authentication. Async needsApproval executes on the worker with pre-turn messages. Status is a lossy operational projection, not a permanent audit log.</aside>
+</section>
+<section class="slide" id="children" hidden>
+  <div class="eyebrow">13 / real child orchestration contracts</div><h2>Two researcher versions. One stable name.</h2>
+  <svg class="flow" viewBox="0 0 1420 300" role="img" aria-label="Parent v1 dispatches researcher v1 and parent v2 dispatches researcher v2 using the same physical orchestration name"><rect x="0" y="25" width="360" height="100" rx="16"/><rect x="0" y="175" width="360" height="100" rx="16"/><rect x="530" y="65" width="360" height="170" rx="16"/><rect x="1060" y="25" width="360" height="100" rx="16"/><rect x="1060" y="175" width="360" height="100" rx="16"/><path d="M375 75H450V115H515M375 225H450V185H515M905 115H980V75H1045M905 185H980V225H1045"/><text x="28" y="80">Parent v1 / childV1.asTool()</text><text x="28" y="230">Parent v2 / childV2.asTool()</text><text x="555" y="130">agent__researcher</text><text class="sub" x="555" y="175">Canonical version dispatcher</text><text x="1088" y="80">Researcher v1 contract</text><text x="1088" y="230">Researcher v2 contract</text></svg>
+  <pre data-code>child.asTool({
+  description: "Research for this tenant",
+  depsInput: (_args, parentContext) =&gt; bindChildInput(parentContext),
+  version: "v2",
+});</pre>
+  <aside class="notes">asTool schedules callSubOrchestrator with child initialState and target version. Required dependency input cannot be omitted. The mapping must be pure, synchronous and serializable; validate unknown parent input. Retained same-name child versions coalesce rather than colliding.</aside>
+</section>
+<section class="slide" id="versions" hidden>
+  <div class="eyebrow">14 / live versioning without changing v1's meaning</div><h2>Merge capabilities. Keep execution contracts exact.</h2>
+  <div class="cols"><div class="card"><h3>Per-version execution</h3><p>Model / tools / limits<br>HistoryStore / policies<br>Approval + structured budgets<br>Native settings / MCP</p></div><div class="card"><h3>Per-worker canonical capabilities</h3><p>Available versions<br>Declared migration functions<br>Compatible named dispatchers<br>Preflight conflicts before registration</p></div></div>
+  <table><tr><th>Registration order</th><th>Parked v1 upgrade</th><th>Target dispatch</th></tr><tr><td>old → latest</td><td>Find canonical v1→v2 migration</td><td>Fresh v2 generation + gate</td></tr><tr><td>latest → old</td><td>Same compatible capability set</td><td>Same exact v2 handler</td></tr></table>
+  <p class="small muted">Different function objects for the same transition throw PolicyConflictError. Migration is not approval.</p>
+  <aside class="notes">The accepted final fix is incremental canonical migration discovery. Old closures retain exact old settings, but consult the worker canonical registry for transitions and target availability. continueAsNew routes the next state.version to v2. Both orders have offline and live regression coverage.</aside>
+</section>
+<section class="slide" id="state" hidden>
+  <div class="eyebrow">15 / two-tier state plane</div><h2>Move the transcript, not the execution engine.</h2>
+  <div class="cols"><div class="card"><h3>Zero-config inline</h3><pre data-code>history: [
+  { role: "user", content: "..." },
+  { role: "assistant", content: "..." },
+  // Repeated prefixes cross task boundaries.
+]</pre><p class="small muted">Simple. Full messages stay in workflow payloads.</p></div><div class="card"><h3>Pointer-only HistoryStore</h3><pre data-code>history: {
+  "__history_ref__": "immutable-key",
+  "version": "v1"
+}
+// Workers + clients hydrate messages and steps.</pre><p class="small muted">Shared immutable snapshots + CAS conversation heads.</p></div></div>
+  <div class="callout"><p>Memory / file / built-in SQLite are fixtures.<br>Production still needs shared storage, authorization and retention.</p></div>
+  <aside class="notes">File snapshots publish atomically through sibling temp files and hard links; heads use a lock and atomic rename. SQLite uses DatabaseSync and transactions. Offloading is not storage elimination or context compression.</aside>
+</section>
+<section class="slide" id="rollover" hidden>
+  <div class="eyebrow">16 / independently bound replay length</div><h2>Long session. Small generations. Unread events survive.</h2>
+  <svg class="flow" viewBox="0 0 1420 210" role="img" aria-label="Ten session turns split over three generations of four, four and two turns"><rect x="0" y="40" width="390" height="125" rx="16"/><rect x="515" y="40" width="390" height="125" rx="16"/><rect x="1030" y="40" width="390" height="125" rx="16"/><path d="M405 100H500M920 100H1015"/><text x="28" y="88">Generation 0 / turns 1–4</text><text class="sub" x="28" y="130">Keep history, cursor, global step</text><text x="543" y="88">Generation 1 / turns 5–8</text><text class="sub" x="543" y="130">carry unread external events</text><text x="1058" y="88">Generation 2 / turns 9–10</text><text class="sub" x="1058" y="130">20 hydrated messages at completion</text></svg>
+  <pre data-code>new Limits({ stepsPerGeneration: 10, maxTurnsPerGeneration: 4 });
+// Owned boundary:
+ctx.continueAsNew(state, true); // save unread events
+// Terminal text-only session turns count as model steps too.</pre>
+  <p class="muted">Example 06: generation 2, “Turn 10: Fact #10”. A custom surrounding owner manages its own rollover.</p>
+  <aside class="notes">The session consumes the next user event before deciding rollover, and persists that input plus prior completion state. It does not drop unread queued turns. CompletedTurnIds is only the latest 32; use application storage for permanent turn results.</aside>
+</section>
+<section class="slide" id="benchmark" hidden>
+  <div class="eyebrow">17 / local 60-run matrix, actual protobuf bytes</div><h2>Payload placement × generation length.</h2>
+  <table class="dense"><thead><tr><th>100-count scenario / mode</th><th>Total history B</th><th>Peak generation B</th><th>External SQLite B</th><th>Gen.</th></tr></thead><tbody>
+    <tr><td>turns / inline off</td><td>45,825,359</td><td>896,244</td><td>0</td><td>100</td></tr><tr><td>turns / SQLite off</td><td>837,718</td><td>8,386</td><td>11,595,776</td><td>100</td></tr>
+    <tr><td>steps / inline off</td><td>96,569,422</td><td>96,569,422</td><td>0</td><td>1</td></tr><tr><td>steps / SQLite off</td><td>714,557</td><td>714,557</td><td>36,397,056</td><td>1</td></tr><tr><td>steps / SQLite on</td><td>732,237</td><td class="accent">73,732</td><td>36,401,152</td><td>11</td></tr>
+    <tr><td>session / SQLite off</td><td>2,389,273</td><td>2,389,273</td><td>38,715,392</td><td>1</td></tr><tr><td>session / SQLite on</td><td>2,683,481</td><td class="accent">291,236</td><td>38,715,392</td><td>10</td></tr>
+  </tbody></table>
+  <div class="cols"><p class="small">3 / 6 / 10 / 50 / 100 counts × turns / steps / session × four modes.<br>Complete hydrated transcript SHA-256 equality in every four-way comparison.</p><p class="small muted">Node 22.15.0; real DTS executors; scripted AI SDK provider.<br>No hosted throughput, real-model latency or competitor performance claim.</p></div>
+  <aside class="notes">Full 60 rows are the final three appendix slides. Offloading and rollover are separate controls. Total bytes include old generations; peak is one generation. Independent terminal turns do not roll over. Committed benchmark provenance is the pinned benchmark commit; the later migration fix did not alter the measured paths.</aside>
+</section>
+<section class="slide" id="channels" hidden>
+  <div class="eyebrow">18 / integration boundaries</div><h2>Three channels. Three different guarantees.</h2>
+  <div class="three"><div class="card"><span class="step-number">MCP</span><h3>Worker connection pool</h3><p>Single-flight discovery<br>Exact routing + collision errors<br>Native multimodal output<br>Policy / abort / effect context</p></div><div class="card"><span class="step-number">UI</span><h3>Committed chunks</h3><p>Checkpoint before publication<br>Immutable projection retries<br>Local broker is a fixture<br>Per-step, not per-token latency</p></div><div class="card"><span class="step-number">Status</span><h3>Bounded projection</h3><p>Checkpoint cursor<br>Explicit gap events<br>Current approval token<br>Not a permanent audit log</p></div></div>
+  <div class="callout"><p>Postgres / Redis contracts + split HTTP topology tested locally.<br>Hosted Azure, external MCP and production HA still need separate evidence.</p></div>
+  <aside class="notes">Do not treat live tokens as replayable durable events. Native MCP conversion happens before the worker result crosses DTS so image/content types survive. Pool shutdown is explicit and fails if calls are still active.</aside>
+</section>
+<section class="slide" id="debug" hidden>
+  <div class="eyebrow">19 / make it inspectable</div><h2>Eight experiments. Four debugging questions.</h2>
+  <div class="cols"><table class="dense"><tr><td>01 / structured hello</td><td>02 / tool policies</td></tr><tr><td>03 / approval gate</td><td>04 / child + graph</td></tr><tr><td>05 / isolated retries</td><td>06 / session + SQLite</td></tr><tr><td>07 / drain + migration</td><td>08 / real process recovery</td></tr></table><div class="card"><h3>Ask in order</h3><p>1. Which contract is registered?<br>2. Which boundary executed?<br>3. Is this the displayed gate?<br>4. What did HistoryEvent record?</p></div></div>
+  <pre data-code>npm run examples                 # offline, no keys
+npm run examples:emulator        # 127.0.0.1:18080 / vercel-ai
+npm run typecheck
+# F5: eight offline + eight live profiles; crash auto-attaches children.</pre>
+  <aside class="notes">Manual stepNext is useful with the background worker loop stopped. Read executed activity attempts, scheduler receipts and the effect ledger as separate evidence. TCP reachability alone is not a successful gRPC execution.</aside>
+</section>
+<section class="slide" id="choose" hidden>
+  <div class="eyebrow">20 / the decision, not a benchmark contest</div><h2>Choose the execution model you can operate.</h2>
+  <div class="three"><div class="card"><h3>This DTS adapter</h3><p>Explicit async-generator Tasks.<br>Own Node workers.<br>Experimental native AI SDK bridge.</p></div><div class="card"><h3>Temporal TypeScript</h3><p>Workflow + Activity model.<br>Deterministic workflow rules.<br>Documented AI SDK plugin.</p></div><div class="card"><h3>Vercel Workflow</h3><p>“use workflow” / “use step”.<br>Directive-aware integration.<br>Choose supported runtime/backend.</p></div></div>
+  <p class="small"><a href="https://docs.temporal.io/develop/typescript/integrations/ai-sdk">Temporal AI SDK integration</a> · <a href="https://workflow-sdk.dev/docs/foundations/workflows-and-steps">Workflow functions and steps</a> · <a href="../blog/README.md">Seven-part source-backed series</a></p>
+  <div class="callout"><p>Keep native semantics. Make effects idempotent.<br><b>Kill a worker before trusting the demo.</b></p></div>
+  <aside class="notes">Current official Temporal docs describe an AI SDK integration in public preview; do not claim it lacks one. We measured no competitor performance. Local tests and examples pass; that is not hosted production certification. The next three slides preserve the entire local benchmark matrix.</aside>
+</section>
+<section class="slide" id="appendix-turns" hidden><div class="eyebrow">Appendix A / all 20 independent-turn cases</div><h2>Conversation placement control.</h2><table class="bench" data-benchmark="turns"></table><p class="small muted">Terminal independent runs do not roll over. Total generations equals run count. “Input” is the scheduled model activity payload.</p><aside class="notes">Verbatim numeric cells from benchmarks/BENCHMARK-SUMMARY.md. SQLite bytes include the database and remaining WAL/SHM after close/checkpoint. The full four-way transcript equality check guards content, not only counts.</aside></section>
+<section class="slide" id="appendix-steps" hidden><div class="eyebrow">Appendix B / all 20 one-run tool-loop cases</div><h2>Pointer payloads and bounded generations.</h2><table class="bench" data-benchmark="steps"></table><p class="small muted">On = 10 model steps/generation. Total includes retained generations; peak shows one replay window. External snapshots still grow.</p><aside class="notes">The final text model step counts. Rollover may add cumulative overhead while reducing the maximum replay generation. Local observed ms is not a hosted/LLM latency benchmark.</aside></section>
+<section class="slide" id="appendix-session" hidden><div class="eyebrow">Appendix C / all 20 long-lived session cases</div><h2>Queued user events survive safe-boundary rollover.</h2><table class="bench" data-benchmark="session"></table><p class="small muted">Node v22.15.0 · DTS JS 0.4.0 executors · scripted native AI SDK model · complete transcript hashes match.</p><aside class="notes">At 100 turns SQLite/on peak is 291236 bytes, total 2683481 and external database 38715392. Do not present bounded scheduler payloads as bounded total storage. Use Home to return to the story, or open the interactive booking walkthrough.</aside></section>
+<aside id="notesbox" role="region" aria-label="Speaker notes" hidden></aside>
+<nav id="controls" aria-label="Presentation controls"><span>ai-sdk-azure-durable-task · <span id="counter" aria-live="polite"></span></span><div class="buttons"><button id="prev" aria-label="Previous slide">← Back</button><button id="next" aria-label="Next slide">Next →</button><button id="notes" aria-pressed="false">N · Notes</button><button id="theme">Light / dark</button><select id="jump" aria-label="Jump to slide"></select></div></nav>
+<div id="bar" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="24"><div id="progress"></div></div>
+</main></div>
+<script>
+(() => {
+  if (!new URLSearchParams(location.search).has("scoutTheme")) document.documentElement.dataset.theme = "dark";
+  const benchmark = {
+    turns: [
+      [3,"inline/off",87614,38036,0,"1242/3450",3,85.6],[3,"inline/on",87608,38034,0,"1242/3450",3,17.07],[3,"SQLite/off",24846,8365,49152,"908/990",3,25.57],[3,"SQLite/on",24840,8363,49152,"908/990",3,30.58],
+      [6,"inline/off",254718,64536,0,"1242/6762",6,38.13],[6,"inline/on",254711,64534,0,"1242/6762",6,45.12],[6,"SQLite/off",49947,8366,90112,"908/990",6,80.7],[6,"SQLite/on",49935,8364,90112,"908/990",6,55.83],
+      [10,"inline/off",601224,99883,0,"1242/11178",10,53.01],[10,"inline/on",601204,99881,0,"1242/11178",10,72.35],[10,"SQLite/off",83436,8373,180224,"908/990",10,101.94],[10,"SQLite/on",83416,8371,180224,"908/990",10,106.49],
+      [50,"inline/off",11852703,453825,0,"1242/55419",50,473.89],[50,"inline/on",11852627,453823,0,"1242/55419",50,437.41],[50,"SQLite/off",418569,8379,3039232,"908/991",50,486.15],[50,"SQLite/on",418494,8377,3039232,"908/991",50,576.03],
+      [100,"inline/off",45825359,896244,0,"1242/110719",100,1546.89],[100,"inline/on",45825179,896242,0,"1242/110719",100,1377.37],[100,"SQLite/off",837718,8386,11595776,"908/991",100,1230.41],[100,"SQLite/on",837512,8383,11595776,"908/991",100,1195.12]
+    ],
+    steps: [
+      [3,"inline/off",156826,156826,0,"1242/12180",1,26.23],[3,"inline/on",156824,156824,0,"1242/12180",1,24.18],[3,"SQLite/off",21451,21451,77824,"908/1242",1,28.77],[3,"SQLite/on",21450,21450,77824,"908/1242",1,23.17],
+      [6,"inline/off",475249,475249,0,"1242/23098",1,48.45],[6,"inline/on",475247,475247,0,"1242/23098",1,42.72],[6,"SQLite/off",40795,40795,196608,"908/1555",1,46.72],[6,"SQLite/on",40793,40793,196608,"908/1555",1,50],
+      [10,"inline/off",1165039,1165039,0,"1242/37357",1,99.6],[10,"inline/on",1202513,1008420,0,"1242/37357",2,111.78],[10,"SQLite/off",69164,69164,454656,"908/1674",1,99.27],[10,"SQLite/on",70951,64213,454656,"908/1674",2,84.94],
+      [50,"inline/off",24678728,24678728,0,"1242/179726",1,4165.02],[50,"inline/on",25221973,8707893,0,"1242/179726",6,1969.57],[50,"SQLite/off",354752,354752,9310208,"908/1683",1,1054.53],[50,"SQLite/on",363663,73181,9310208,"908/1683",6,646.48],
+      [100,"inline/off",96569422,96569422,0,"1242/357690",1,29211.79],[100,"inline/on",98545520,18329893,0,"1242/357691",11,6787.51],[100,"SQLite/off",714557,714557,36397056,"908/1697",1,3640.73],[100,"SQLite/on",732237,73732,36401152,"908/1698",11,1907.13]
+    ],
+    session: [
+      [3,"inline/off",129002,129002,0,"1337/11190",1,11.98],[3,"inline/on",129000,129000,0,"1337/11190",1,22.36],[3,"SQLite/off",32054,32054,65536,"1003/3263",1,30.69],[3,"SQLite/on",32052,32052,65536,"1003/3263",1,24.14],
+      [6,"inline/off",459563,459563,0,"1337/24843",1,60.03],[6,"inline/on",459561,459561,0,"1337/24843",1,49.3],[6,"SQLite/off",83300,83300,176128,"1003/5402",1,56.86],[6,"SQLite/on",83298,83298,176128,"1003/5402",1,58.16],
+      [10,"inline/off",1194558,1194558,0,"1337/40515",1,137.99],[10,"inline/on",1194556,1194556,0,"1337/40515",1,153.51],[10,"SQLite/off",161734,161734,434176,"1003/5722",1,129.78],[10,"SQLite/on",161732,161732,434176,"1003/5722",1,137.79],
+      [50,"inline/off",26601628,26601628,0,"1337/196091",1,6392.1],[50,"inline/on",27062647,9732017,0,"1337/196091",5,2178.96],[50,"SQLite/off",1117965,1117965,9752576,"1003/7539",1,3970.82],[50,"SQLite/on",1195535,265385,9752576,"1003/7539",5,1212.69],
+      [100,"inline/off",104169997,104169997,0,"1337/388292",1,36441.7],[100,"inline/on",106191866,20279467,0,"1337/388292",10,7772.43],[100,"SQLite/off",2389273,2389273,38715392,"1003/7540",1,22660.07],[100,"SQLite/on",2683481,291236,38715392,"1003/7540",10,2971.71]
+    ]
+  };
+  for (const table of document.querySelectorAll("[data-benchmark]")) {
+    const header = table.createTHead().insertRow();
+    for (const label of ["Count","Mode","Total history B","Peak generation B","External SQLite B","First/last input B","Gen.","ms"]) {
+      const th = document.createElement("th"); th.textContent = label; header.append(th);
+    }
+    const body = table.createTBody();
+    for (const row of benchmark[table.dataset.benchmark]) {
+      const tr = body.insertRow();
+      row.forEach(cell => { tr.insertCell().textContent = String(cell); });
+    }
+  }
+  const escape = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  function highlight(source) {
+    const pattern = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|return|async|await|yield|new|if|try|finally|throw|function|var|Task|string)\b|\b\d+(?:\.\d+)?\b/g;
+    let output = "", last = 0;
+    for (const match of source.matchAll(pattern)) {
+      output += escape(source.slice(last,match.index));
+      const token = match[0], kind = token.startsWith("//") ? "comment" : /^["'`]/.test(token) ? "str" : /^\d/.test(token) ? "num" : "kw";
+      output += `<span class="${kind}">${escape(token)}</span>`; last = match.index + token.length;
+    }
+    return output + escape(source.slice(last));
+  }
+  document.querySelectorAll("[data-code]").forEach(pre => { pre.innerHTML = highlight(pre.textContent); });
+  const stage = document.getElementById("stage"), slides = [...document.querySelectorAll(".slide")];
+  const jump = document.getElementById("jump"), notes = document.getElementById("notesbox");
+  let current = 0, showNotes = false;
+  slides.forEach((slide,i) => { const option = document.createElement("option"); option.value = String(i); option.textContent = `${i+1}. ${slide.querySelector("h1,h2").textContent}`; jump.append(option); });
+  function fit() { stage.style.transform = `scale(${Math.min(innerWidth/1600,innerHeight/900)})`; }
+  function show(index, updateHash = true) {
+    current = Math.max(0,Math.min(slides.length-1,index));
+    slides.forEach((slide,i) => { slide.hidden = i !== current; slide.setAttribute("aria-hidden",String(i !== current)); });
+    notes.textContent = slides[current].querySelector(".notes").textContent;
+    notes.hidden = !showNotes; jump.value = String(current);
+    document.getElementById("counter").textContent = `${current+1} / ${slides.length}`;
+    document.getElementById("progress").style.width = `${(current+1)/slides.length*100}%`;
+    document.getElementById("bar").setAttribute("aria-valuenow",String(current+1));
+    document.getElementById("prev").disabled = current === 0;
+    document.getElementById("next").disabled = current === slides.length-1;
+    if (updateHash) history.replaceState(null,"",`#${slides[current].id}`);
+  }
+  function fromHash() { const found = slides.findIndex(slide => `#${slide.id}` === location.hash); show(found < 0 ? 0 : found,false); }
+  function toggleNotes() { showNotes = !showNotes; document.getElementById("notes").setAttribute("aria-pressed",String(showNotes)); show(current,false); }
+  document.getElementById("prev").onclick = () => show(current-1);
+  document.getElementById("next").onclick = () => show(current+1);
+  document.getElementById("notes").onclick = toggleNotes;
+  document.getElementById("theme").onclick = () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
+  jump.onchange = () => show(Number(jump.value));
+  addEventListener("keydown",event => {
+    if (event.target.closest("select,input,textarea") || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (["ArrowRight","PageDown","ArrowLeft","PageUp","Home","End","n","N"].includes(event.key)) event.preventDefault();
+    if (["ArrowRight","PageDown"].includes(event.key)) show(current+1);
+    else if (["ArrowLeft","PageUp"].includes(event.key)) show(current-1);
+    else if (event.key === "Home") show(0);
+    else if (event.key === "End") show(slides.length-1);
+    else if (event.key.toLowerCase() === "n") toggleNotes();
+  });
+  addEventListener("resize",fit); addEventListener("hashchange",fromHash);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

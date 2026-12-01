@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Typecheck", "type": "npm", "script": "typecheck", "problemMatcher": "$tsc", "group": "build" },
+    { "label": "Build", "type": "npm", "script": "build", "problemMatcher": "$tsc" },
+    { "label": "Test", "type": "npm", "script": "test", "problemMatcher": [], "group": "test" },
+    { "label": "All Examples (Offline)", "type": "npm", "script": "examples", "problemMatcher": [] },
+    { "label": "All Examples (DTS vercel-ai)", "type": "npm", "script": "examples:emulator", "problemMatcher": [] }
+  ]
+}
