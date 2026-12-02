@@ -22,8 +22,9 @@ Surface A: `new DurableTaskAgent(config)`, `defineDurableTaskAgent(config)` or
 `.register(worker)`, `.client(dtsClient)`, `.run()`, `.start()`, `.reconnect()`,
 `.runSession()`. `DurableAgent` and `defineDurableAgent` are deprecated aliases.
 Native tools, model middleware and output schemas stay on the
-worker. ToolLoopAgent attachment takes its public tools plus explicit retained
-execution settings; opaque agent internals are never inspected or approximated.
+worker. ToolLoopAgent attachment takes its public tools and public settings, or
+explicit retained execution settings on AI SDK releases without the settings
+getter; opaque agent internals are never inspected or approximated.
 
 Surface B: `async function*` orchestrators use
 `yield* agent.runInOrchestration(ctx, prompt, options)` or

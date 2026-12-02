@@ -119,8 +119,8 @@ usage for demonstration; it is not provider billing data.
 
 ### Attach durability to an existing ToolLoopAgent
 
-Instead of constructing the agent above, retain the original settings and create
-a durable wrapper. This complete alternative runs without Docker:
+Instead of constructing the agent above, create a durable wrapper around an
+existing agent. This complete alternative runs without Docker:
 
 ```ts
 import { ToolLoopAgent } from "ai";
@@ -129,12 +129,11 @@ import {
   createInMemoryHarness, scriptedModel, text,
 } from "ai-sdk-azure-durable-task/testing";
 
-const settings = {
+const nativeAgent = new ToolLoopAgent({
   model: scriptedModel(() => text("Hello from the wrapped agent!")),
   instructions: "Respond with a short greeting.",
-};
-const nativeAgent = new ToolLoopAgent(settings);
-const agent = attachDurability(nativeAgent, { name: "wrapped", ...settings });
+});
+const agent = attachDurability(nativeAgent, { name: "wrapped" });
 const harness = createInMemoryHarness();
 agent.register(harness.worker);
 await harness.worker.start();
@@ -145,8 +144,11 @@ try {
 }
 ```
 
-The wrapper copies the public tools, not hidden model/instruction settings.
-Explicitly retain `prepareStep`, `stopWhen`, outputs, and hooks when present.
+The wrapper copies the public tools and the supported public settings: the model,
+instructions, `prepareStep`, `stopWhen`, outputs, and hooks. Explicit options
+override them. AI SDK releases without the public `ToolLoopAgent.settings` getter
+keep those settings private; retain and pass them explicitly there:
+`attachDurability(nativeAgent, { name: "wrapped", ...settings })`.
 Native `generate()`/`stream()` calls on the original instance stay native.
 See [authoring and migration](user-guide.md#authoring-durable-agents).
 

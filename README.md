@@ -95,12 +95,11 @@ import {
   createInMemoryHarness, scriptedModel, text,
 } from "ai-sdk-azure-durable-task/testing";
 
-const settings = {
+const native = new ToolLoopAgent({
   model: scriptedModel(() => text("Hello from a durable agent!")),
   instructions: "Respond with a short greeting.",
-};
-const native = new ToolLoopAgent(settings);
-const agent = attachDurability(native, { name: "hello", ...settings });
+});
+const agent = attachDurability(native, { name: "hello" });
 const harness = createInMemoryHarness();
 agent.register(harness.worker);
 await harness.worker.start();
@@ -112,14 +111,18 @@ try {
 }
 ```
 
-`attachDurability` extracts the native agent's public tools; retain model,
-instructions, hooks, and other settings explicitly as above. It returns a new
-durable agent; it does not intercept the original agent's methods. Alternatively,
-construct `new DurableTaskAgent({ name, model, tools, ... })` directly.
-Application-owned `{ tools, settings }` wrappers and public settings getters can
-provide supported defaults: `attachDurability({ tools: native.tools, settings },
-{ name: "hello" })`. Explicit options win. Current SDK agents' private settings
-fields are deliberately not read; see [migration details](docs/user-guide.md#migration-from-native-agents).
+`attachDurability` reads the native agent's public `tools` and `settings`, so its
+model, instructions, hooks, and other supported settings carry over. Explicit
+options win. It returns a new durable agent; it does not intercept the original
+agent's methods. Alternatively, construct
+`new DurableTaskAgent({ name, model, tools, ... })` directly.
+
+AI SDK releases without the public `ToolLoopAgent.settings` getter keep the
+settings private, and private fields are deliberately not read. With those
+releases, retain the settings and pass them explicitly,
+`attachDurability(native, { name: "hello", ...settings })`, or through an
+application-owned wrapper, `attachDurability({ tools: native.tools, settings },
+{ name: "hello" })`. See [migration details](docs/user-guide.md#migration-from-native-agents).
 
 Registration with `createInMemoryHarness().worker` or inside
 `createWorker({ ..., register: builder => agent.register(builder) })` automatically
