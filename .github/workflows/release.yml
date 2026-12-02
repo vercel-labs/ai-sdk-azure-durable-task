@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Release
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release tag and the GitHub release
+      issues: write # comment on released issues
+      pull-requests: write # comment on released pull requests
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          # semantic-release runs on the latest LTS; do not set registry-url, it breaks npm authentication.
+          node-version: lts/*
+      - run: npm ci
+      - name: Verify provenance attestations and registry signatures of installed dependencies
+        run: npm audit signatures
+      - run: npm run build
+      - name: Release
+        run: npx semantic-release@26.0.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Fail the publish instead of releasing without a provenance attestation.
+          NPM_CONFIG_PROVENANCE: true
