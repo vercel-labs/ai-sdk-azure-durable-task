@@ -107,6 +107,13 @@ Run it:
 npx tsx hello.ts
 ```
 
+`agent.register(builder)` adds `ai-sdk-azure-durable-task`, `vercel-ai-sdk`
+and `durabletask-js-azuremanaged` to the worker's gRPC user-agent, preserving
+custom tokens and channel options configured before registration. `createWorker()`
+also configures its readiness client and preserves channel options set in its
+`register` callback. This identifies framework usage in scheduler telemetry;
+it does not send prompts or tool inputs.
+
 Expected text: `Hello from Durable Task!`. The scripted model reports synthetic
 usage for demonstration; it is not provider billing data.
 

@@ -22,6 +22,7 @@ import { validateAgentConfig } from "./validation.js";
 import { assistantMessageId, stepChunk, coalesceChunks } from "./streaming.js";
 import type { PendingDecision } from "./decisions.js";
 import { validateTraceContext, withTraceContext, type TraceContext } from "./telemetry.js";
+import { addGrpcUserAgent } from "./grpc-user-agent.js";
 interface StepInput { state: RunState; mcpTools: Record<string, MCPToolSchema[]> }
 interface ToolInput { state: RunState; call: ToolCall; utc: string; preHistory: History; attempt?: number; mcp?: { serverKey: string; remoteToolName: string } }
 interface ObservedTool { activity: string; input: ToolInput; policy?: RetryPolicy; started: number }
@@ -476,6 +477,7 @@ export class DurableTaskAgent<T extends ToolSet = {}, O = string, DI = undefined
     }
   }
   register<W extends WorkerRegistration>(worker: W): W {
+    addGrpcUserAgent(worker);
     if (this.registrations.has(worker)) return worker;
     const plan = new Map<string, RegistrationPlan>();
     this.collectRegistration(plan, new Set());
