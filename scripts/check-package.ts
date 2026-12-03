@@ -10,7 +10,7 @@ const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 assert.deepEqual(manifest.peerDependencies, { ai: ">=6.0.303 <8.0.0" });
 assert.equal(manifest.peerDependenciesMeta, undefined);
 assert.equal(manifest.workspaces, undefined);
-assert.deepEqual(manifest.publishConfig, { access: "public", tag: "preview" }, "Preview releases must never default to latest");
+assert.deepEqual(manifest.publishConfig, { access: "public", tag: "latest" }, "Releases must publish to the latest dist-tag");
 assert(!existsSync(join(root, "apps")), "Sample applications must live outside the SDK repository");
 for (const dependencies of [manifest.dependencies, manifest.devDependencies]) {
   for (const [name, version] of Object.entries(dependencies)) {
