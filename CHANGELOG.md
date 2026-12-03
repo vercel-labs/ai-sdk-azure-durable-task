@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Include AI SDK integration markers in the gRPC user-agent for managed workers
+  and `createWorker()` readiness clients, preserving custom worker channel options
+  and user-agent tokens during registration.
+
 ### Added
 
 - Interactive Next.js `useChat` starter with native approval/denial controls,

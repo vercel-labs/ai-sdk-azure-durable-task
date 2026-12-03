@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { ConsoleLogger, type Logger } from "@microsoft/durabletask-js";
 import { DurableTaskAzureManagedWorkerBuilder, DurableTaskAzureManagedClientBuilder } from "@microsoft/durabletask-js-azuremanaged";
+import { addGrpcUserAgent, GRPC_PRIMARY_USER_AGENT } from "./grpc-user-agent.js";
 
 export interface WorkerOptions {
   endpoint: string;
@@ -22,10 +23,14 @@ export function createWorker(options: WorkerOptions) {
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 2000) throw new Error("readinessTimeoutMs must be 1-2000 ms");
   if (options.probes && "scheduler" in options.probes) throw new Error("scheduler is a reserved readiness probe");
   const builder = new DurableTaskAzureManagedWorkerBuilder().endpoint(options.endpoint, options.taskhub, options.credential)
-    .logger(logger).shutdownTimeout(options.shutdownTimeoutMs ?? 30_000);
+    .logger(logger).shutdownTimeout(options.shutdownTimeoutMs ?? 30_000)
+    .grpcChannelOptions({ "grpc.primary_user_agent": GRPC_PRIMARY_USER_AGENT });
+  const clientBuilder = new DurableTaskAzureManagedClientBuilder().endpoint(options.endpoint, options.taskhub, options.credential)
+    .logger(logger).grpcChannelOptions({ "grpc.primary_user_agent": GRPC_PRIMARY_USER_AGENT });
   options.register(builder);
+  addGrpcUserAgent(builder);
   const worker = builder.useWorkItemFilters().build();
-  const sdk = new DurableTaskAzureManagedClientBuilder().endpoint(options.endpoint, options.taskhub, options.credential).logger(logger).build();
+  const sdk = clientBuilder.build();
   const probes = { ...options.probes, scheduler: () => sdk.getOrchestrationState("__readiness_probe", false) };
   const inFlight = new Map<string, Promise<unknown>>();
   async function checkReadiness(): Promise<void> {
