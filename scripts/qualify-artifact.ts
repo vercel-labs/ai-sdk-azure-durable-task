@@ -13,7 +13,7 @@ const packageName = "ai-sdk-azure-durable-task";
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
   name: string; version: string; dependencies: Record<string, string>; publishConfig: { access: string; tag: string };
 };
-assert.deepEqual(manifest.publishConfig, { access: "public", tag: "preview" });
+assert.deepEqual(manifest.publishConfig, { access: "public", tag: "latest" });
 type Lock = { packages: Record<string, { version?: string }> };
 const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as Lock;
 const aiVersion = process.argv.find(arg => arg.startsWith("--ai-version="))?.split("=")[1] ?? version(lock, "ai");

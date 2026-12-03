@@ -27,7 +27,7 @@
   "sideEffects": false,
   "publishConfig": {
     "access": "public",
-    "tag": "preview"
+    "tag": "latest"
   },
   "engines": {
     "node": ">=22.15.0"

@@ -99,16 +99,13 @@ npm needs a trusted publisher in the package settings on npmjs.com
 - Renaming `release.yml` or moving the release into another workflow requires
   a new trusted publisher.
 
-## The `preview` dist-tag
+## The `latest` dist-tag
 
-Releases from `main` go to the `preview` dist-tag instead of `latest`. For
-automated releases the dist-tag is the `channel` in
-[.releaserc.json](.releaserc.json): semantic-release passes it to
-`npm publish` explicitly and falls back to `latest` without it.
-`publishConfig.tag` in `package.json` only covers a manual `npm publish`.
-Changing the dist-tag, for example at General Availability, means changing
-both, plus the `publishConfig` assertions in `scripts/check-package.ts` and
-`scripts/qualify-artifact.ts`.
+Releases from `main` go to the `latest` dist-tag. semantic-release publishes
+to `latest` when `.releaserc.json` sets no `channel` on the `main` branch.
+`publishConfig.tag` in `package.json` is set to `latest` as well, so a manual
+`npm publish` uses the same dist-tag. The `publishConfig` assertions in
+`scripts/check-package.ts` and `scripts/qualify-artifact.ts` check this.
 
 ## When a release fails
 
