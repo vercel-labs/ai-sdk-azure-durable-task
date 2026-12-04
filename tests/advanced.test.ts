@@ -158,7 +158,7 @@ it.skipIf(!hasPublicSettingsGetter)("inherits a native ToolLoopAgent's public se
   // The cast keeps the SDK 6 lane type-checking, where `settings` is still TypeScript-private.
   const native = new ToolLoopAgent({ model, instructions: "Native instructions",
     onStepFinish: () => { events.push("step"); }, onFinish: () => { events.push("finish"); } }) as unknown as
-    { tools: {}; readonly settings: Partial<AgentConfig<{}>> & Pick<AgentConfig<{}>, "model"> };
+    { tools: {}; readonly settings: { model: typeof model } };
   const agent = attachDurability(native, { name: "attached" });
   expect(agent.config).toMatchObject({ model, instructions: "Native instructions" });
   const overridden = attachDurability(native, { name: "attached_override", system: "Override system",
