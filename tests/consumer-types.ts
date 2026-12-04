@@ -25,6 +25,24 @@ export async function consumer(client: DTSClient): Promise<void> {
   assertType<typeof tools>(agent.config.tools!);
   const result = await agent.client(client).run("answer", { depsInput: { tenantId: "tenant" } });
   assertType<z.infer<typeof schema>>(result.output);
+  agent.bindClient(client);
+  const direct = await agent.run("answer", { depsInput: { tenantId: "tenant" } });
+  assertType<z.infer<typeof schema>>(direct.output);
+  assertType<typeof result.toolCalls>(direct.toolCalls);
+  const directHandle = await agent.start("answer", { depsInput: { tenantId: "tenant" } });
+  assertType<z.infer<typeof schema>>((await directHandle.waitForResult()).output);
+  assertType<z.infer<typeof schema>>((await agent.reconnect(directHandle.instanceId).waitForResult()).output);
+  const sessionOptions = { threadId: "thread", depsInput: { tenantId: "tenant" } };
+  assertType<z.infer<typeof schema>>((await agent.runSession("answer", sessionOptions)).output);
+  assertType<z.infer<typeof schema>>((await (await agent.startSession("answer", sessionOptions)).waitForResult()).output);
+  // @ts-expect-error Direct runs must retain required dependency input.
+  await agent.run("missing tenant");
+  // @ts-expect-error Direct starts must retain dependency input types.
+  await agent.start("invalid tenant", { depsInput: { tenantId: 12 } });
+  // @ts-expect-error Direct sessions must retain required dependency input.
+  await agent.runSession("missing tenant", { threadId: "thread" });
+  // @ts-expect-error Direct sessions require a thread ID.
+  await agent.startSession("missing thread", { depsInput: { tenantId: "tenant" } });
   assertType<number>(result.output.answer);
   // @ts-expect-error Structured output must not decay to any.
   assertType<string>(result.output.answer);
@@ -80,7 +98,8 @@ export async function consumer(client: DTSClient): Promise<void> {
     output: Output.object({ schema }), temperature: 0, maxOutputTokens: 40,
     depsFactory: (input: { tenantId: string }) => ({ db: { lookup: (id: string) => `${input.tenantId}:${id}` } }),
   };
-  const attached = attachDurability(native, retained);
+  const attached = attachDurability(native, { ...retained, client });
+  assertType<number>((await attached.run("go", { depsInput: { tenantId: "t" } })).output.answer);
   assertType<number>((await attached.client(client).run("go", { depsInput: { tenantId: "t" } })).output.answer);
   const extracted = new DurableAgent(extractToolLoopAgentSettings({ tools }, retained));
   assertType<number>((await extracted.client(client).run("go", { depsInput: { tenantId: "t" } })).output.answer);

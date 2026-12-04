@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { ConsoleLogger, type Logger } from "@microsoft/durabletask-js";
 import { DurableTaskAzureManagedWorkerBuilder, DurableTaskAzureManagedClientBuilder } from "@microsoft/durabletask-js-azuremanaged";
 import { addGrpcUserAgent, GRPC_PRIMARY_USER_AGENT } from "./grpc-user-agent.js";
+import { DEFAULT_DTS_CLIENT } from "./default-client.js";
 
 export interface WorkerOptions {
   endpoint: string;
@@ -25,12 +26,12 @@ export function createWorker(options: WorkerOptions) {
   const builder = new DurableTaskAzureManagedWorkerBuilder().endpoint(options.endpoint, options.taskhub, options.credential)
     .logger(logger).shutdownTimeout(options.shutdownTimeoutMs ?? 30_000)
     .grpcChannelOptions({ "grpc.primary_user_agent": GRPC_PRIMARY_USER_AGENT });
-  const clientBuilder = new DurableTaskAzureManagedClientBuilder().endpoint(options.endpoint, options.taskhub, options.credential)
-    .logger(logger).grpcChannelOptions({ "grpc.primary_user_agent": GRPC_PRIMARY_USER_AGENT });
+  const sdk = new DurableTaskAzureManagedClientBuilder().endpoint(options.endpoint, options.taskhub, options.credential)
+    .logger(logger).grpcChannelOptions({ "grpc.primary_user_agent": GRPC_PRIMARY_USER_AGENT }).build();
+  Object.defineProperty(builder, DEFAULT_DTS_CLIENT, { value: sdk, configurable: true });
   options.register(builder);
   addGrpcUserAgent(builder);
   const worker = builder.useWorkItemFilters().build();
-  const sdk = clientBuilder.build();
   const probes = { ...options.probes, scheduler: () => sdk.getOrchestrationState("__readiness_probe", false) };
   const inFlight = new Map<string, Promise<unknown>>();
   async function checkReadiness(): Promise<void> {

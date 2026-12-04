@@ -105,7 +105,7 @@ const harness = createInMemoryHarness();
 agent.register(harness.worker);
 await harness.worker.start();
 try {
-  const result = await agent.client(harness.client).run("Hello");
+  const result = await agent.run("Hello");
   console.log(result.text);
 } finally {
   await harness.close();
@@ -120,6 +120,23 @@ Application-owned `{ tools, settings }` wrappers and public settings getters can
 provide supported defaults: `attachDurability({ tools: native.tools, settings },
 { name: "hello" })`. Explicit options win. Current SDK agents' private settings
 fields are deliberately not read; see [migration details](docs/user-guide.md#migration-from-native-agents).
+
+Registration with `createInMemoryHarness().worker` or inside
+`createWorker({ ..., register: builder => agent.register(builder) })` automatically
+binds a default Durable Task client. Call `agent.run(prompt)` for a result,
+`agent.start(prompt)` for a run handle, or `agent.reconnect(instanceId)` to recover
+a handle. For manually constructed workers, pass `{ client: sdk }` to the agent
+options or call `agent.bindClient(sdk)`. Explicit configuration/binding takes
+precedence over automatic registration; `bindClient` can replace the default.
+Otherwise, the most recently registered worker supplies the default.
+`agent.client(sdk)` remains fully supported and does not change the default.
+The worker/harness owns the client's lifecycle; binding does not start or stop it.
+
+For open conversations, `agent.startSession(prompt, { threadId })` returns a
+turn-bound handle, like `agent.client(sdk).runSession(...)`. Direct
+`agent.runSession(prompt, { threadId })` instead waits for the **whole session**
+to close via `handle.finish()` (possibly from another caller), then returns its
+final result. Use `startSession()` and `handle.waitForTurn()` for per-turn waits.
 
 To use the local **DTS Emulator** instead of the in-memory harness:
 

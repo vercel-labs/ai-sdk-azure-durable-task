@@ -10,8 +10,10 @@ import type { MCPClientPool } from "./mcp.js";
 import type { DecisionStore } from "./decisions.js";
 import type { TraceContext } from "./telemetry.js";
 import type { DurableStep } from "./steps.js";
+import type { DEFAULT_DTS_CLIENT } from "./default-client.js";
 
 export interface WorkerRegistration {
+  readonly [DEFAULT_DTS_CLIENT]?: DTSClient;
   addNamedOrchestrator(name: string, fn: TOrchestrator): unknown;
   addNamedActivity(name: string, fn: TActivity<TInput, TOutput>): unknown;
 }
@@ -188,6 +190,7 @@ export interface AgentConfig<T extends ToolSet = ToolSet, O = string, DI = undef
 >, DurableCallSettings {
   name: string;
   model: LanguageModel;
+  client?: DTSClient;
   tools?: T & CompatibleTools<T, NoInfer<D>>;
   output?: OutputInterface<O, unknown, unknown>;
   system?: ToolLoopAgentSettings<never, T>["instructions"];

@@ -139,7 +139,7 @@ const harness = createInMemoryHarness();
 agent.register(harness.worker);
 await harness.worker.start();
 try {
-  console.log((await agent.client(harness.client).run("Hello")).text);
+  console.log((await agent.run("Hello")).text);
 } finally {
   await harness.close();
 }
@@ -149,6 +149,14 @@ The wrapper copies the public tools, not hidden model/instruction settings.
 Explicitly retain `prepareStep`, `stopWhen`, outputs, and hooks when present.
 Native `generate()`/`stream()` calls on the original instance stay native.
 See [authoring and migration](user-guide.md#authoring-durable-agents).
+
+`agent.register(harness.worker)` binds the harness client automatically. The same
+applies inside `createWorker({ ..., register: builder => agent.register(builder) })`.
+You can then call `agent.run()`, `agent.start()` and `agent.reconnect()` directly.
+With a manually constructed worker, pass `client: sdk` in the agent options or
+call `agent.bindClient(sdk)` first. `agent.client(sdk)` remains supported for
+explicit clients without changing the default; explicit options/bindings are
+not replaced by registration. Binding does not manage client or worker lifetime.
 
 ## Step 4: Add durable tools and a human-in-the-loop approval gate
 
@@ -287,6 +295,12 @@ The scripted model counts turns rather than reasoning about your name. A real
 provider receives the accumulated history. `runSession` reuses the thread's
 session and enqueues each new prompt; `handle.send()` is another way to enqueue.
 Call `finish()` when done, then `waitForResult()` for session completion.
+
+With a bound client, `agent.startSession(prompt, { threadId })` is the direct
+equivalent of `api.runSession(...)` above. Direct
+`agent.runSession(prompt, { threadId })` waits for the entire session to close,
+not just the submitted turn; another handle/caller must call `finish()`. Prefer
+`startSession()` followed by `waitForTurn()` when continuing a conversation.
 
 A `HistoryStore` persists messages and step metadata and enables automatic
 claim-check offloading for large tool outputs. File and SQLite stores are local;

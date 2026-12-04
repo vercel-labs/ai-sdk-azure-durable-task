@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Direct `DurableTaskAgent.run`, `start`, `startSession`, `runSession` and
+  `reconnect` methods, with automatic client binding on `createWorker` and
+  in-memory harness registration. Supply `{ client }` or call `bindClient`
+  for explicit defaults; `agent.client(sdk)` remains supported.
+
 - Interactive Next.js `useChat` starter with native approval/denial controls,
   run ID, reader status/reconnect and a matching AI SDK React dependency.
 - Supported public settings wrapper/getter defaults for `attachDurability` and
