@@ -19,7 +19,7 @@ npm install C:\path\to\ai-sdk-azure-durable-task-0.1.0.tgz ai zod
 ```
 
 Use the qualified tarball rather than repacking when validating exact bytes.
-`npm run qualify:artifact -- --ai-version=6.0.303` (or `7.0.172`) retains
+`npm run qualify:artifact -- --ai-version=6.0.303` (or `7.1.1`) retains
 the tarball, `SHA256SUMS`, and `qualification.json` in the printed `.work/`
 artifact directory. None of these commands publishes to npm.
 
@@ -61,13 +61,13 @@ version into a fresh dependency tree and auditing its generated lockfile.
 The manifest and original lockfile are restored immediately after
 installation (also on failure), leaving SDK 7 in `node_modules` without changing
 the tracked package inputs used by `npm run check:package`.
-SDK 7 qualification selects `@ai-sdk/react@4.0.176` to match `ai@7.0.172` instead of
+SDK 7 qualification selects `@ai-sdk/react@4.0.196` to match `ai@7.1.1` instead of
 the locked SDK 6 React binding (`3.0.306` / `ai@6.0.303`).
 `tests/mcp-optional-peer.test.ts` asserts one version of each SDK 7 provider
 package. PostgreSQL/Redis/MCP clients are caller-owned structural interfaces,
 not SDK dependencies. Factory-backed MCP pools never import an adapter.
 `npm run qualify:artifact -- --ai-version=6.0.303` and
-`npm run qualify:artifact -- --ai-version=7.0.172` install the actual tarball
+`npm run qualify:artifact -- --ai-version=7.1.1` install the actual tarball
 in standalone `.work/` consumers and compile/run all exports without drivers.
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the complete CI and emulator commands.
 Negative compile-time assertions in

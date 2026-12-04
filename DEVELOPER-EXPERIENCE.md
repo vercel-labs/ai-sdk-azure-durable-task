@@ -60,9 +60,12 @@ never live worker deps. Child input is recorded before execution.
 
 ### Attach an existing ToolLoopAgent
 
-Retain native settings when constructing ToolLoopAgent and pass them explicitly
-to `attachDurability(nativeAgent, { name, ...retainedSettings })`; private SDK
-settings are not reflected. The retained configuration supports instructions,
+`attachDurability(nativeAgent, { name })` inherits supported settings from the
+agent's public `settings` getter; explicit options win. On AI SDK releases
+without the getter, retain native settings when constructing ToolLoopAgent and
+pass them explicitly to
+`attachDurability(nativeAgent, { name, ...retainedSettings })`; private SDK
+settings are not reflected. The inherited or retained configuration supports instructions,
 toolChoice, activeTools, providerOptions, prepareStep, outer stopWhen and worker
 onStepFinish/onFinish hooks. Callback effects are at least once, not once-only.
 Native tool inputs are already transformed; only raw approval overrides are parsed.

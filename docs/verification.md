@@ -98,7 +98,7 @@ npm run check:package
 npm run examples
 npm audit
 npm run qualify:artifact -- --ai-version=6.0.303
-npm run qualify:artifact -- --ai-version=7.0.172
+npm run qualify:artifact -- --ai-version=7.1.1
 ```
 
 Artifact qualification installs `ai-sdk-azure-durable-task-0.1.0.tgz` in a fresh
@@ -109,7 +109,7 @@ qualification JSON under the printed repository-local `.work/` directory.
 The generated section below describes the most recent qualification; retain
 each command's separate JSON report when qualifying both SDK majors.
 
-CI checks Node.js 22 and 24 against AI SDK 6.0.303 and 7.0.172, plus the DTS
+CI checks Node.js 22 and 24 against AI SDK 6.0.303 and 7.1.1, plus the DTS
 Emulator lane. Local runs without explicit backend configuration skip live
 integration tests. Neither those skips nor tarball checks prove hosted Azure,
 commercial-provider, high-availability, or production-scale qualification.

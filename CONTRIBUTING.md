@@ -26,7 +26,7 @@ npm run check:package
 npm run examples
 npm audit
 npm run qualify:artifact -- --ai-version=6.0.303
-npm run qualify:artifact -- --ai-version=7.0.172
+npm run qualify:artifact -- --ai-version=7.1.1
 ```
 
 For live gRPC integration, start the emulator and run the explicit lane:

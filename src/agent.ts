@@ -1195,7 +1195,7 @@ export function extractToolLoopAgentSettings<T extends ToolSet, O = string, DI =
   for (let owner: object | null = source; owner && !descriptor; owner = Object.getPrototypeOf(owner)) {
     descriptor = Object.getOwnPropertyDescriptor(owner, "settings");
   }
-  // Current SDK agents emit a TS-private own field. Its presence is NOT a public API.
+  // AI SDK releases without the public getter emit a TS-private own field. Its presence is NOT a public API.
   const exposed = descriptor && (!(source instanceof ToolLoopAgent) || descriptor.get)
     ? Reflect.get(source, "settings") as unknown : undefined;
   const defaults: Partial<AgentConfig<T, O, DI, D>> = {};

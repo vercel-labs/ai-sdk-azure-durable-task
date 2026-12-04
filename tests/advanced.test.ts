@@ -149,17 +149,40 @@ it("publishes native live UI chunks on the worker, keeps them after completion a
   } finally { await h.close(); }
 });
 
-it("attaches to a native ToolLoopAgent without reading private model settings", async () => {
+// The public getter shipped in ai@7.1.1 and was not backported to SDK 6.
+const hasPublicSettingsGetter = typeof Object.getOwnPropertyDescriptor(ToolLoopAgent.prototype, "settings")?.get === "function";
+
+it.skipIf(!hasPublicSettingsGetter)("inherits a native ToolLoopAgent's public settings; explicit options win", async () => {
+  const events: string[] = [];
   const model = scriptedModel(() => text("attached"));
-  const native = new ToolLoopAgent({ model, instructions: "Private instructions must not be copied",
-    onStepFinish: () => { throw new Error("Private hooks must not be copied"); } });
-  const agent = attachDurability(native, { name: "attached", model });
-  expect(agent.config.instructions).toBeUndefined();
-  // @ts-expect-error The current native agent has no public model settings.
-  expect(() => attachDurability(native, { name: "opaque_without_model" })).toThrow("explicit name and model");
-  const h = createInMemoryHarness(); agent.register(h.worker); await h.worker.start();
-  try { expect((await agent.client(h.client).run("hi")).text).toBe("attached"); }
-  finally { await h.close(); }
+  // The cast keeps the SDK 6 lane type-checking, where `settings` is still TypeScript-private.
+  const native = new ToolLoopAgent({ model, instructions: "Native instructions",
+    onStepFinish: () => { events.push("step"); }, onFinish: () => { events.push("finish"); } }) as unknown as
+    { tools: {}; readonly settings: { model: typeof model } };
+  const agent = attachDurability(native, { name: "attached" });
+  expect(agent.config).toMatchObject({ model, instructions: "Native instructions" });
+  const overridden = attachDurability(native, { name: "attached_override", system: "Override system",
+    onFinish: () => { events.push("override"); } });
+  expect(overridden.config.instructions).toBeUndefined();
+  const h = createInMemoryHarness(); agent.register(h.worker); overridden.register(h.worker); await h.worker.start();
+  try {
+    expect((await agent.client(h.client).run("hi")).text).toBe("attached");
+    expect(events).toEqual(["step", "finish"]);
+    expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain("Native instructions");
+    expect((await overridden.client(h.client).run("hi")).text).toBe("attached");
+    expect(events).toEqual(["step", "finish", "step", "override"]);
+    expect(JSON.stringify(model.doGenerateCalls[1]?.prompt)).toContain("Override system");
+  } finally { await h.close(); }
+});
+
+it("ignores the TypeScript-private settings field of a native ToolLoopAgent", () => {
+  const model = scriptedModel(() => text("unused"));
+  // AI SDK releases without the public getter compile `private readonly settings` to an own data property.
+  const legacy: { tools: {} } = Object.defineProperty(new ToolLoopAgent({ model }), "settings",
+    { value: { model, instructions: "Private instructions must not be copied" } });
+  // @ts-expect-error An agent without public settings needs an explicit model.
+  expect(() => attachDurability(legacy, { name: "opaque_without_model" })).toThrow("explicit name and model");
+  expect(attachDurability(legacy, { name: "opaque", model }).config.instructions).toBeUndefined();
 });
 
 it.each([false, true])("inherits supported public settings without mutating their owner; getter=%s", async getter => {

@@ -19,12 +19,11 @@ With pointer history they cannot hydrate `options.messages`: use activity-inline
 or durable tools when full pre-turn context is required. Async approval predicates,
 prepareStep, step/final hooks and stop conditions run on workers against persisted
 step DTOs, never in replay; their side effects are at least once. ToolLoopAgent's
-private settings and prepareCall are not intercepted: retain and pass supported
-configuration explicitly rather than assuming whole-agent monkey-patching.
-Supported defaults can also come from an application-owned public settings
-wrapper or a public getter. Current native SDK private fields remain ignored;
-a future visibility-only change needs a compatibility update, since JavaScript
-cannot distinguish TypeScript public/private fields.
+private fields and prepareCall are not intercepted: supported defaults come from
+its public `settings` getter or an application-owned public settings wrapper,
+never from whole-agent monkey-patching. AI SDK releases without the getter keep
+`settings` private; that field remains ignored, so retain and pass supported
+configuration explicitly there.
 Durable-safe native call settings are forwarded, including prepared step
 overrides. Native maxRetries defaults to two provider retries; modelRetryPolicy
 controls separate activity retries. Retained abortSignal and timeout are rejected.

@@ -16,8 +16,9 @@ Use `npx tsx <file>.ts` for standalone Node.js examples.
 Use `DurableTaskAgent` for an agent defined directly from native AI SDK settings.
 `defineDurableTaskAgent` additionally infers dependency types from `depsFactory`
 and binds them to your tools. `attachDurability` wraps an existing
-`ToolLoopAgent` without rewriting its tools; retain its execution settings
-explicitly because the native instance exposes tools, not its private settings.
+`ToolLoopAgent` without rewriting its tools and inherits the supported settings
+from its public `settings` getter. On AI SDK releases without that getter, retain
+the execution settings and pass them explicitly.
 The original instance remains a native agent.
 
 This complete example uses structured output, a prepared step, an outer stop
@@ -784,14 +785,25 @@ not model/tool registration code. This is not an Edge-compatible package.
 
 ## Migration from native agents
 
-`attachDurability(native, settings)` and `extractToolLoopAgentSettings` copy the
-public `native.tools` property. They do **not** intercept the source agent's
-`.generate()`/`.stream()` or inspect private settings. Current SDK 6/7
-`ToolLoopAgent` declarations keep `settings` private, so keep the original config
-in an application-owned variable and pass it explicitly.
+`attachDurability(native, options)` and `extractToolLoopAgentSettings` copy the
+public `native.tools` property and take supported defaults from the public
+`native.settings` getter. They do **not** intercept the source agent's
+`.generate()`/`.stream()` or inspect private settings.
 
-An application-owned `{ tools, settings }` wrapper or a public `settings` getter
-can supply supported defaults instead:
+```ts
+const durable = attachDurability(nativeAgent, { name: "support", temperature: 0 });
+```
+
+Inheritance also applies when the options already repeat the settings: a hook
+or instruction that exists only on the native agent now runs in the durable
+agent, and a native agent that uses a rejected setting from the table below
+fails at attachment. Pass `{ tools: nativeAgent.tools }` as the source to attach
+with explicit options only.
+
+AI SDK releases without the `ToolLoopAgent.settings` getter keep `settings`
+private. With those releases, keep the original config in an application-owned
+variable and pass it explicitly, or supply it through an application-owned
+`{ tools, settings }` wrapper:
 
 ```ts
 const durable = attachDurability(
@@ -809,13 +821,15 @@ context and telemetry aliases); source tools remain authoritative. Worker-only
 policies, factories, stores and durable names still belong in the explicit options.
 Unsupported public settings fail rather than being silently dropped.
 
-**Public API boundary:** TypeScript-private SDK `settings` currently compiles to
-an ordinary JavaScript field. Simply testing `"settings" in nativeAgent` would
-read private internals today. The adapter therefore ignores that native field
-but accepts a public getter, including one added by a future SDK. If the SDK only
-changes the field's TypeScript visibility without adding a getter, runtime
-detection cannot distinguish it from the old private field; that change needs an
-explicit compatibility update. No claim of automatic support for that case is made.
+**Public API boundary:** in AI SDK releases without the getter, the
+TypeScript-private `settings` compiles to an ordinary JavaScript field. Simply
+testing `"settings" in nativeAgent` would read private internals there. The
+adapter therefore ignores a plain `settings` field on a `ToolLoopAgent` instance
+and reads `settings` only through the public getter.
+
+In the table, "explicitly retain" applies to AI SDK releases without the getter;
+with the getter those settings are inherited unless an explicit option overrides
+them.
 
 | Native setting | Migration action |
 |---|---|
@@ -863,12 +877,15 @@ starting either an SDK TaskHubGrpcWorker or Azure-managed worker builder, then
 `reconnect` only addresses existing work. Calls use ordinary promises outside
 the orchestrator.
 
-Current native ToolLoopAgent exposes tools but keeps model/instructions private.
-`attachDurability(nativeAgent, { name, model, system, ... })` therefore requires
+A native ToolLoopAgent exposes its tools and, through the public `settings`
+getter, its model, instructions and other execution settings.
+`attachDurability(nativeAgent, { name })` inherits the supported ones; explicit
+options win. On AI SDK releases without the getter,
+`attachDurability(nativeAgent, { name, model, system, ... })` requires
 explicit execution configuration. It does not inspect private `.settings` or
 silently copy callbacks from private fields. Retain the full original settings and pass instructions,
 toolChoice, activeTools, providerOptions, prepareStep, stopWhen, onStepFinish and
-onFinish explicitly. Native loop hooks execute on the worker; persisted steps
+onFinish explicitly there. Native loop hooks execute on the worker; persisted steps
 keep outer stop conditions and aggregate usage correct across rollover.
 Supported call settings are temperature, maxOutputTokens, topP, topK,
 presencePenalty, frequencyPenalty, stopSequences, seed and headers. Zero values
