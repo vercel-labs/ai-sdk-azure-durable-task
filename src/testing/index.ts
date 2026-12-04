@@ -12,6 +12,7 @@ import { ActivityExecutor } from "@microsoft/durabletask-js/dist/worker/activity
 import { newCompleteOrchestrationAction, newFailureDetails } from "@microsoft/durabletask-js/dist/utils/pb-helper.util.js";
 import { ProtoOrchestrationStatus } from "@microsoft/durabletask-js";
 import { setTimeout as delay } from "node:timers/promises";
+import { DEFAULT_DTS_CLIENT } from "../default-client.js";
 export type LanguageModelV3 = MockLanguageModelV3;
 export type LanguageModelV3Prompt = Parameters<MockLanguageModelV3["doGenerate"]>[0]["prompt"];
 type LanguageModelV3Content = Awaited<ReturnType<MockLanguageModelV3["doGenerate"]>>["content"][number];
@@ -118,6 +119,7 @@ export function createInMemoryHarness() {
   const hub = new InMemoryTaskHub();
   const worker = new InMemoryWorker(hub);
   const client = new InMemoryClient(hub);
+  Object.defineProperty(worker, DEFAULT_DTS_CLIENT, { value: client, configurable: true });
   return { hub, worker, client, async close(): Promise<void> { await worker.stop(); await client.stop(); hub.reset(); } };
 }
 export type ScriptReply = { content: LanguageModelV3Content[]; finishReason: "stop" | "tool-calls" };

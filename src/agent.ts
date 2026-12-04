@@ -12,9 +12,10 @@ import { ToolPolicy, TOOL_POLICY, ToolExecution, LocalToolMode, NonRetryableTool
 import { approvalGates, removePendingExternalEventWaiter, type ApprovalGateInput } from "./approvals.js";
 import {
   Limits, type AgentConfig, type WorkerRegistration, type RunOptions, type RunSettings, type RunArguments, type RunState,
-  type WireResult, type ToolCall, type DTSClient, type ModelTurn, type DurableCallSettings, type DurableGenerateTextOptions, type MigrationInput,
+  type WireResult, type ToolCall, type DTSClient, type DurableAgentResult, type ModelTurn, type DurableCallSettings, type DurableGenerateTextOptions, type MigrationInput,
 } from "./types.js";
-import { DurableAgentClient } from "./client.js";
+import { DurableAgentClient, type DurableRunHandle } from "./client.js";
+import { DEFAULT_DTS_CLIENT } from "./default-client.js";
 import type { MCPToolSchema } from "./mcp.js";
 import { encodeStep, decodeStep, decodeStepProjection, sumUsage, assertSerializable, appendStepMessages, stepContext, parseContext } from "./steps.js";
 
@@ -90,6 +91,8 @@ export class DurableTaskAgent<T extends ToolSet = {}, O = string, DI = undefined
   readonly orchestratorName: string;
   readonly config: AgentConfig<T, O, DI, D>;
   private readonly registrations = new WeakSet<WorkerRegistration>();
+  private boundClient?: DTSClient;
+  private clientExplicitlyBound = false;
   constructor(config: AgentConfig<T, O, DI, D>) {
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(config.name)) throw new Error("Agent name must be 1-64 alphanumeric, underscore or hyphen characters");
     this.config = config; this.orchestratorName = `agent__${config.name}`;
@@ -477,6 +480,7 @@ export class DurableTaskAgent<T extends ToolSet = {}, O = string, DI = undefined
     }
   }
   register<W extends WorkerRegistration>(worker: W): W {
+    if (!this.config.client && !this.clientExplicitlyBound && worker[DEFAULT_DTS_CLIENT]) this.boundClient = worker[DEFAULT_DTS_CLIENT];
     addGrpcUserAgent(worker);
     if (this.registrations.has(worker)) return worker;
     const plan = new Map<string, RegistrationPlan>();
@@ -713,6 +717,27 @@ export class DurableTaskAgent<T extends ToolSet = {}, O = string, DI = undefined
     worker.addNamedOrchestrator(this.orchestratorName, async function* (ctx, state: RunState) { return yield* self.engine(ctx, state, true, canonical); });
   }
   client(client: DTSClient): DurableAgentClient<T, O, DI, D> { return new DurableAgentClient<T, O, DI, D>(this, client); }
+  bindClient(client: DTSClient): this { this.boundClient = client; this.clientExplicitlyBound = true; return this; }
+  private requireClient(): DTSClient {
+    const client = this.boundClient ?? this.config.client;
+    if (!client) throw new Error("No Durable Task client is bound to this agent. Register the agent with createWorker/createInMemoryHarness, pass { client } in options, call agent.bindClient(sdk), or use agent.client(sdk).");
+    return client;
+  }
+  async run(prompt: string, ...args: RunArguments<DI>): Promise<DurableAgentResult<O, T>> {
+    return this.client(this.requireClient()).run(prompt, ...args);
+  }
+  async start(prompt: string, ...args: RunArguments<DI>): Promise<DurableRunHandle<O, DI, T>> {
+    return this.client(this.requireClient()).start(prompt, ...args);
+  }
+  async runSession(prompt: string, options: RunOptions<DI> & { threadId: string }): Promise<DurableAgentResult<O, T>> {
+    return (await this.startSession(prompt, options)).waitForResult(options.timeoutSeconds);
+  }
+  async startSession(prompt: string, options: RunOptions<DI> & { threadId: string }): Promise<DurableRunHandle<O, DI, T>> {
+    return this.client(this.requireClient()).runSession(prompt, ...[options] as RunArguments<DI>);
+  }
+  reconnect(instanceId: string): DurableRunHandle<O, DI, T> {
+    return this.client(this.requireClient()).reconnect(instanceId);
+  }
   initialState(prompt: string, options: RunSettings<DI> = {}): RunState {
     validateTraceContext(options.traceContext);
     const version = options.version ?? this.config.version ?? "v1";
