@@ -26,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `extractToolLoopAgentSettings`, with explicit overrides and no reads of the
   current native SDK's private settings field.
 - `attachDurability(nativeAgent, { name })` inherits the supported settings of a
-  native `ToolLoopAgent` through its public `settings` getter, on AI SDK releases
-  that provide it. Releases without the getter still require explicit settings.
+  native `ToolLoopAgent` through its public `settings` getter, available from
+  `ai@7.1.1`. Earlier releases, including all of SDK 6, still require explicit
+  settings.
 - `npm run test:dts` for authenticated Azure Managed DTS E2E qualification,
   sharing the emulator scenarios and adding durable-tool/native attachment,
   child/custom orchestration, parallel approvals and claim-check wire assertions.

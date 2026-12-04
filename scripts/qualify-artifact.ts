@@ -17,7 +17,7 @@ assert.deepEqual(manifest.publishConfig, { access: "public", tag: "latest" });
 type Lock = { packages: Record<string, { version?: string }> };
 const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as Lock;
 const aiVersion = process.argv.find(arg => arg.startsWith("--ai-version="))?.split("=")[1] ?? version(lock, "ai");
-assert(["6.0.303", "7.0.172"].includes(aiVersion), "Select a qualified AI SDK version");
+assert(["6.0.303", "7.1.1"].includes(aiVersion), "Select a qualified AI SDK version");
 if (outputDirectory) {
   mkdirSync(outputDirectory, { recursive: true });
   assert.equal(readdirSync(outputDirectory).length, 0, "Artifact output directory must be empty; never reuse an old candidate");

@@ -9,8 +9,8 @@
 | Area | Supported | Boundary |
 |---|---|---|
 | Runtime | Node >=22.15, strict TypeScript, ESM; browser-only `/transport` | client/worker are Node-only, not Edge; SQLite is experimental only when constructed |
-| AI SDK | >=6.0.303 <8.0.0; CI pins 6.0.303 and 7.0.172; v3 models on 6/7 and v4 models on 7 | AI SDK 4/5/8 unsupported; hosted providers require separate qualification |
-| Native loop settings | retained call settings, defaults from the public `ToolLoopAgent.settings` getter or a public settings wrapper, effective JSON prepared context, worker hooks, validated output after outer stop | explicit retention for opaque agents and AI SDK releases without the getter; no private ToolLoopAgent field reads or prepareCall interception; DTS-owned retry/cancellation |
+| AI SDK | >=6.0.303 <8.0.0; CI pins 6.0.303 and 7.1.1; v3 models on 6/7 and v4 models on 7 | AI SDK 4/5/8 unsupported; hosted providers require separate qualification |
+| Native loop settings | retained call settings, defaults from the public `ToolLoopAgent.settings` getter (`ai` >=7.1.1) or a public settings wrapper, effective JSON prepared context, worker hooks, validated output after outer stop | explicit retention for opaque agents and AI SDK releases without the getter; no private ToolLoopAgent field reads or prepareCall interception; DTS-owned retry/cancellation |
 | DTS | JS/azuremanaged 0.4.0 locked | private waiter adapter intentionally version-sensitive |
 | Tools | native tool, durableTool, pure sync local, worker single-attempt local | async local orchestrator helpers rejected |
 | Output | native Output.object parsing, correction turns, typed client revalidation | custom parser logic must be deterministic and JSON-compatible across replay |

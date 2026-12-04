@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         node-version: ['22.x', '24.x']
-        ai-version: ['6.0.303', '7.0.172']
+        ai-version: ['6.0.303', '7.1.1']
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -25,10 +25,10 @@ jobs:
       - run: npm ci
         if: matrix.ai-version == '6.0.303'
       - name: Use npm 11 for alternate SDK resolution on Node 22
-        if: matrix.node-version == '22.x' && matrix.ai-version == '7.0.172'
+        if: matrix.node-version == '22.x' && matrix.ai-version == '7.1.1'
         run: npm install --global npm@11.8.0 --ignore-scripts
       - name: Select SDK 7 for dual-major qualification
-        if: matrix.ai-version == '7.0.172'
+        if: matrix.ai-version == '7.1.1'
         run: |
           cp package.json package.json.bak
           mv package-lock.json package-lock.json.bak
@@ -38,7 +38,7 @@ jobs:
           }
           trap restore_manifests EXIT
           npm pkg set devDependencies.ai=${{ matrix.ai-version }}
-          npm pkg set 'devDependencies.@ai-sdk/react=4.0.176'
+          npm pkg set 'devDependencies.@ai-sdk/react=4.0.196'
           npm install --ignore-scripts
           npm audit
           restore_manifests

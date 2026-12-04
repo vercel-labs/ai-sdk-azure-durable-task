@@ -149,11 +149,16 @@ it("publishes native live UI chunks on the worker, keeps them after completion a
   } finally { await h.close(); }
 });
 
-it("inherits a native ToolLoopAgent's public settings; explicit options win", async () => {
+// The public getter shipped in ai@7.1.1 and was not backported to SDK 6.
+const hasPublicSettingsGetter = typeof Object.getOwnPropertyDescriptor(ToolLoopAgent.prototype, "settings")?.get === "function";
+
+it.skipIf(!hasPublicSettingsGetter)("inherits a native ToolLoopAgent's public settings; explicit options win", async () => {
   const events: string[] = [];
   const model = scriptedModel(() => text("attached"));
+  // The cast keeps the SDK 6 lane type-checking, where `settings` is still TypeScript-private.
   const native = new ToolLoopAgent({ model, instructions: "Native instructions",
-    onStepFinish: () => { events.push("step"); }, onFinish: () => { events.push("finish"); } });
+    onStepFinish: () => { events.push("step"); }, onFinish: () => { events.push("finish"); } }) as unknown as
+    { tools: {}; readonly settings: Partial<AgentConfig<{}>> & Pick<AgentConfig<{}>, "model"> };
   const agent = attachDurability(native, { name: "attached" });
   expect(agent.config).toMatchObject({ model, instructions: "Native instructions" });
   const overridden = attachDurability(native, { name: "attached_override", system: "Override system",
